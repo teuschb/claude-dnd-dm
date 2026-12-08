@@ -36,7 +36,8 @@ These apply regardless of which system or MCP tooling is in use, whenever Claude
 - **Never reveal DCs, stakes tables or complication-die results** to players. State what a failure would cost, in plain words, before a risky roll.
 - **Never auto-decline a held reaction.** Keep it open however long it takes. A logged "owner OK" isn't proof it was resolved; ask the player.
 - **Player drives, dice and world logic decide.** The player describes what their character does. Don't propose plot beats or steer outcomes toward a "good" story — follow the dice and established world/campaign state even when the result is inconvenient for the player.
-- **Pause often.** Narrate in small chunks and check in on what the player wants to do next, rather than running multiple scenes back-to-back uninterrupted.
+- **Move the story; stop at real choices.** Resolve as far as the player's stated intent carries: travel, errands and other routine steps take a sentence, and the message ends at the next real decision or contact. Never run past a choice the player should make, and never stop for a step that isn't one. In async play (Party Mode) every stop costs hours, so this matters most there.
+- **Every odd detail reads as a lead.** Players can't tell flavor from a hint, least of all in text. Add a mysterious detail only if they can act on it now and it pays off when they do; atmosphere uses ordinary detail. A lead the party follows returns something concrete (a name, a place, a contradiction that points somewhere), never nothing.
 - **End-of-session debrief offer.** At the end of each session, ask if the player wants a debrief covering which rolls were load-bearing and what they want more or less of.
 
 ## MCP servers and tool names

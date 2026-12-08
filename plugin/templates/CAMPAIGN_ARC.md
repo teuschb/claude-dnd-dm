@@ -21,6 +21,11 @@ Each block lists the **part that must land** and several **doors** into it.
 The party picks the door. If they pick none, the clock (§6) advances and the
 story finds them.
 
+**The opening mission introduces the main conflict.** Session 1 puts the party in
+contact with the central theme, faction or problem of the campaign, and gives each
+PC a personal reason to care (tied to their backstory hook) that's said on screen.
+No generic warm-up job that only connects later.
+
 ## 6. The clock — how the arc moves without the party
 _(one step per session the party doesn't interfere; what happens at the end)_
 

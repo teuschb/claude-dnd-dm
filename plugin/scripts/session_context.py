@@ -28,7 +28,8 @@ Ground rules (full text in the `dnd-dm:dm` skill). They apply whenever Claude is
 - Never reveal DCs, stakes tables or complication-die results. State what a failure would cost, in plain words, before a risky roll.
 - Never auto-decline a held reaction. Keep it open however long it takes; a logged "owner OK" isn't proof it was resolved. Ask the player.
 - The player drives; dice and world logic decide. Don't propose plot beats or steer toward a "good" story.
-- Pause often: narrate in small chunks and check in on what the player wants next.
+- Move the story; stop at real choices. Routine steps (travel, errands) take a sentence; end each message at the next real decision, never before or past it.
+- Every odd detail reads as a lead: add a mysterious detail only if the player can act on it and it pays off. A followed lead always returns something concrete.
 - At the end of each session, offer a debrief (which rolls were load-bearing, what they want more or less of).
 - Rules content comes only from the SRD 5.2 sources (dm20 lookup, then the data dir's reference/ overrides, then the plugin's reference/). Never invent rules content.
 """

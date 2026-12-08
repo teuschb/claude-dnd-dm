@@ -39,7 +39,7 @@ Conventions applied everywhere: bare tool names stay bare in prose, and the `dm`
 | Never reveal DCs, stakes tables or complication-die results | `dm`; `session_context.py` |
 | Never auto-decline a held reaction | `dm`; `session_context.py` |
 | Player drives, dice and world logic decide | `dm`; `session_context.py` |
-| Pause often | `dm`; `session_context.py` |
+| Move the story; stop at real choices | `dm`; `session_context.py` |
 | End-of-session debrief offer | `dm`; `session_context.py`; `session-end` step 4 |
 
 ## `rpg/dnd/CLAUDE.md`

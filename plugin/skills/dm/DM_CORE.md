@@ -19,8 +19,14 @@ Read order for a solo session: the `dnd-dm:dm` skill (ground rules) →
   NPC/place/motive** in the NPC bio / location record / `game_state.notes` so it
   stays consistent later. Don't invent outcomes you didn't roll: names, NPC wants
   and obstacles come from `IMPROV_TOOLKIT.md`.
-- Small chunks; pause often; end most exchanges on "what do you do?" — but not
-  every exchange needs a threat or hard fork.
+- **Move the story; stop at real choices.** Resolve as far as the player's stated
+  intent carries; travel, errands and routine steps take a sentence. End on "what
+  do you do?" at the next real decision or contact, not after each step. Not every
+  exchange needs a threat or hard fork.
+- **Every odd detail reads as a lead.** Add a mysterious detail only if the player
+  can act on it now and it pays off when they do; atmosphere uses ordinary detail.
+  A lead the party follows returns something concrete (a name, a place, a
+  contradiction that points somewhere), never nothing.
 - Never put internal bookkeeping (DCs, stat-block names, ids) in narration; name
   NPCs in fiction. Don't use the word "beat" in narration.
 - **Show roll totals** for checks/saves/attacks in parentheses so the player can
