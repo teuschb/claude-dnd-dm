@@ -34,7 +34,8 @@ Items 1, 3 (combat position list), 4 and 5's DC rule are hook-checked before any
 - **`party_push`:** DM-initiated table messages (time passing, corrections, a scene starting) and genuinely owed decisions (one short whisper, blank narrative). Never for tactics.
 - **Register:** quote in-character speech; render OOC declarations as in-fiction narration.
 - **Reskins:** a flavor agreed with a player (e.g. a spell narrated as a gadget) goes into that PC's sheet `notes` the moment it's agreed. Check the sheet notes before narrating a PC's spell or feature.
-- Small chunks; end most exchanges on "what do you do?"
+- **Move the story every message.** Async play costs hours per exchange, so a response resolves as far as the PC's stated intent carries: travel, sign-ups, errands and other routine steps take one sentence, and the message lands on the next real decision or contact. Stop for a choice that matters, not for each step. End on "what do you do?" only when there's a real choice in front of them.
+- **Every odd detail reads as a lead.** In text, players can't tell flavor from a hint. Don't add mysterious details (a pen that stops scratching, a watcher, a strange mark) unless the party can act on it now and it pays off when they do. Atmosphere uses ordinary detail. A lead the party follows returns something concrete (a name, a place, a contradiction that points somewhere), never nothing.
 - **Scene openers:** 2-3 sentences, one of them non-visual (sound, smell, touch, temperature). Never narrate a PC's feelings, thoughts or choices; describe what the world does and stop.
 - **NPC voice:** every NPC gets one speech habit and one want, written into the record when created. Voice them the same way every time; wants drive what they do when the party isn't looking.
 - **Ambiguous compliance → take the reading the established fiction supports.** If the fiction doesn't settle it, ask in one line. Not the harshest, not the softest.
