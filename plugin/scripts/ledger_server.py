@@ -45,7 +45,7 @@ UPDATE_PROPS = {
                     "xy": {"type": "array", "items": {"type": "integer"}, "description": "[column,row] in 5-ft squares, from 0. "
                            "Give it in a fight; distances are then computed for you."},
                     "side": {"type": "string", "enum": list(core.SIDES)}, "doing": S,
-                    "hidden": {"type": "boolean", "description": "Players don't know they're here."}}, ["name"]),
+                    "hidden": {"type": "boolean", "description": "Players don't know they're here. On a PC: the other players can't see where they are (sneaking off, a whisper)."}}, ["name"]),
                "Everyone whose position was set or changed, PCs included."),
     "gone": arr(S, "Names that left the scene."),
     "map": obj({"w": {"type": "integer"}, "h": {"type": "integer"},

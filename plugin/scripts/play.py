@@ -59,7 +59,7 @@ def campaigns(data: Path) -> list[dict]:
         arc = folder / "CAMPAIGN_ARC.md"
         try:
             text = arc.read_text(encoding="utf-8")
-truth = re.search(r"^## 1\b[^\n]*\n(.*?)(?=^## |\Z)", text, flags=re.S | re.M)
+            truth = re.search(r"^## 1\b[^\n]*\n(.*?)(?=^## |\Z)", text, flags=re.S | re.M)
             plan = "unfilled" if truth and len(truth.group(1).strip()) < 40 else "ready"
         except OSError:
             plan = "missing"
@@ -130,6 +130,8 @@ def starter(asked: list[str], data_dir: str | None) -> int:
     for src in [TEMPLATES / "ENCOUNTER_LOG.md", TEMPLATES / "PLAYER_FEEDBACK.md",
                 *sorted((TEMPLATES / ("party-campaign" if party else "solo-campaign")).iterdir())]:
         text = src.read_text(encoding="utf-8").replace("<Campaign Name>", meta["name"]).replace("<campaign name>", meta["name"])
+        table = "; ".join(f"{p or 'player'}: {n}" for n, p in chosen.items())
+        text = text.replace("<player: character, pronouns, anything to know>", table or "to be made")
         (building / src.name).write_text(text, encoding="utf-8")
 
     chars = json.loads((building / "characters.json").read_text(encoding="utf-8"))

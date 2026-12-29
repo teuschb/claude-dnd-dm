@@ -1,34 +1,50 @@
 # claude-dnd-dm
 
-A Claude Code plugin that runs D&D 5e (SRD 2024) with **Claude as the Dungeon Master**: solo in chat, or multiplayer with players joining from their phones.
-
-The plugin (`dnd-dm`) is a bundle of skills, hooks, rules references and two MCP servers that give Claude real game state and real dice:
-
-- **[dm20-protocol](https://github.com/teuschb/dm20-protocol)** (fork of [BNDYH/dm20-protocol](https://github.com/BNDYH/dm20-protocol)): campaigns, characters, combat, quests, rulebook lookup, and **Party Mode**, a small web server where each player gets a private link, posts what their character does, and reads the DM's narration.
-- **[d20-mcp](https://github.com/saidsurucu/d20-mcp)**: the only source of dice rolls, so every roll is real and auditable.
-
-This repository is a plugin *marketplace* with one plugin. Your campaigns live in **your project**, not here.
-
-## Install
-
-Requires [Claude Code](https://claude.com/claude-code), `python3` on your PATH (the hooks and the dm20 wrapper are Python scripts), and [uv](https://docs.astral.sh/uv/) (`brew install uv`; both MCP servers run through `uvx`). If `uvx` is missing the dm20 server prints how to install it instead of failing silently.
+A Claude Code plugin that runs D&D 5e (SRD 2024) with **Claude as the Dungeon Master**: solo in chat, or with friends playing from their phones.
 
 ```
 /plugin marketplace add teuschb/claude-dnd-dm
 /plugin install dnd-dm@claude-dnd-dm
 ```
 
-Or from a shell: `claude plugin marketplace add teuschb/claude-dnd-dm` then `claude plugin install dnd-dm@claude-dnd-dm --scope project`. Project scope is recommended: the plugin is then enabled for everyone who opens that project, and its skills and MCP servers stay out of your other projects' context.
+Then say **"let's play D&D"**. Pick a ready-made character and you're in the first scene in under a minute.
 
-**First start is slow.** The first launch builds the pinned dm20 (and d20-mcp) environments and can take up to a minute on a slow connection, and Claude Code waits only 30 seconds for an MCP server to start. Warm the cache once after installing:
+> The bell in the harbour tower strikes three. You've been in Marrow Quay long enough to know the watch only ever strikes two.
+
+## What you get
+
+- **A game that starts.** *The Third Bell*, a finished adventure for one to four players (levels 1 to 3, three or four hours), with four characters ready to play. Or build your own campaign in a ten-minute chat.
+- **Real dice.** Every roll comes from a dice server, and a hook checks that the numbers in a message were really rolled. Failures stand.
+- **A DM who keeps track.** A ledger holds the clock, where everyone is, promises and deadlines, agreed flavour, who knows what, and what the villains are up to. It is handed back to Claude before every answer, so the courier you hired turns up when they said they would, and the villain moves whether or not you're watching.
+- **A page for each player** (Party Mode): the story, a live map with distances, whose turn it is, their sheet, a journal of goals and promises, and private notes with the DM.
+- **Open rules only.** Everything is original or from the SRD 5.2.
+
+## Install
+
+You need [Claude Code](https://claude.com/claude-code), `python3` (3.9 or later) and [uv](https://docs.astral.sh/uv/) (`brew install uv`, or see their site). From a shell, instead of the commands above:
 
 ```
-<plugin root>/bin/dm20 --prewarm
+claude plugin marketplace add teuschb/claude-dnd-dm
+claude plugin install dnd-dm@claude-dnd-dm --scope project
 ```
 
-(`<plugin root>` is the plugin's install directory, shown by `claude plugin details dnd-dm`.) If a server still times out, retry with `/mcp` -> Reconnect in a session. A timed-out *plugin* server also goes into a retry lockout: for about 15 minutes a new session or `claude -p` run skips it, so use Reconnect (interactive) instead of waiting.
+Project scope keeps the plugin out of your other projects.
 
-Then open Claude Code in the project and say, e.g. *"Let's start a new solo D&D campaign."* The `dnd-dm:new-campaign` skill loads the SRD 2024 rules, creates the campaign, copies in the templates, builds your character with you, and asks how you want campaigns saved.
+**The first start is slow.** It builds the game servers, which can take a minute, and Claude Code waits only 30 seconds for a server. Warm the cache once after installing: `<plugin root>/bin/dm20 --prewarm` (`claude plugin details dnd-dm` shows the plugin root). If a server still times out, run `/mcp` and Reconnect; a new session may skip it for about 15 minutes after a timeout.
+
+**Fewer interruptions.** Claude Code asks before each new kind of tool call. Choose "don't ask again" for the plugin's tools the first time, or add them to the project's `.claude/settings.json`:
+
+```json
+{ "permissions": { "allow": ["mcp__plugin_dnd-dm_dm20-protocol", "mcp__plugin_dnd-dm_d20-mcp", "mcp__plugin_dnd-dm_ledger"] } }
+```
+
+## Playing
+
+- **Solo:** talk in the chat. "Continue the campaign" picks up where you left off. The secret plan is written and changed by a separate agent, so spoilers stay out of your view; the files are on your disk, so don't open `CAMPAIGN_ARC.md` or `ledger.json`.
+- **With friends:** say who is playing. Claude starts a small web server and prints a private link and QR code for each player. On your Wi-Fi the links just work; for phones elsewhere, expose port 8080 (for example `tailscale funnel --bg 8080`). Then say *"keep answering for two hours"*. Players can turn on notifications in the Journal tab.
+- **What a session uses:** each answer resends the conversation, so long sessions cost more per answer. Start a fresh session (`/clear`) now and then; nothing is lost, because the game is on disk. Sonnet runs the table well. In Party Mode a quiet table costs nothing: a background watcher waits for posts. To cap how large a session grows, put `"autoCompactWindow": 200000` in `.claude/settings.json`.
+
+Party Mode runs only while your Claude Code session is open. It suits an evening together, or posts over a few days while the session stays up.
 
 ## Where your campaigns live
 
@@ -38,32 +54,39 @@ The **data dir**, default `<project>/dnd/`. To use another folder, create `.clau
 { "data_dir": "rpg/dnd" }
 ```
 
-(relative to the project root, or an absolute path). The data dir holds `campaigns/`, `events/` (dm20's own storage), a seeded copy of the SRD cache in `rulebook_cache/`, and an optional `reference/` folder for local overrides of the rules reference files. **Opt-in.** A project is a D&D project only if `.claude/dnd-dm.json` exists or `<data dir>/campaigns` already exists. In any other project the plugin creates nothing (no `dnd/` folder, no `.gitignore`, no cache) and prints nothing at session start; dm20 runs against throwaway storage in the plugin's data directory. The `dnd-dm:new-campaign` skill opts a project in (writes `.claude/dnd-dm.json`, creates and seeds the data dir) and then asks you to reconnect the dm20 server with `/mcp` -> Reconnect, because dm20 fixes its storage path at startup. A bare, unrelated `dnd/` folder is left alone.
+(relative to the project root, or an absolute path). The data dir holds `campaigns/`, `events/` (dm20's own storage), a seeded copy of the SRD cache in `rulebook_cache/`, and an optional `reference/` folder for local overrides of the rules reference files. **Opt-in.** A project is a D&D project only if `.claude/dnd-dm.json` exists or `<data dir>/campaigns` already exists. In any other project the plugin creates nothing (no `dnd/` folder, no `.gitignore`, no cache) and prints nothing at session start; dm20 runs against throwaway storage in the plugin's data directory. Starting a game opts the project in, and the game server follows without a restart. A bare, unrelated `dnd/` folder is left alone.
 
 ## What's in the plugin
 
 ```
-.claude-plugin/marketplace.json   the marketplace (one plugin, source ./plugin)
 plugin/
-  .claude-plugin/plugin.json      name dnd-dm
-  .mcp.json                       dm20-protocol (via bin/dm20) + d20-mcp
-  bin/dm20                        wrapper: resolves the data dir, seeds the SRD cache, sets DM20_STORAGE_DIR, execs dm20 (pinned commit)
-  hooks/hooks.json                SessionStart ground rules, the PreToolUse guards, a PostToolUse campaign tracker
-  scripts/                        dnd_paths.py (data-dir resolver) + the hook scripts
-  skills/                         dm, new-campaign, session-start, party-mode, session-end, level-up, rules
-  reference/                      SRD_2024_MONSTERS / MAGIC_ITEMS / PLAYER_OPTIONS (generated from the SRD cache)
-  templates/                      starter files for a new campaign, rulebook overlays, gitignores
-  rulebook_cache/srd_2024/        cached SRD 5.2 data, so lookups work offline
-AUDIT.md                          SRD scope check (counts, what was removed, verification)
-docs/MIGRATION_MAP.md             where every section of the old project-style layout went
-tests/                            fixture-based tests for the hooks and the dm20 load (run in CI)
+  skills/       play (the front door), dm (running the table), party-mode, new-campaign, session-end, level-up, rules
+  agents/       worldkeeper: writes the secret plan and moves the world, out of the player's sight
+  adventures/   The Third Bell, ready to copy into a project
+  bin/dm20      starts the game server on your data dir (pinned commit, SRD rules only)
+  scripts/      the ledger (ledger_core, ledger_server), hooks, play.py, watch_party.py
+  hooks/        hooks.json
+  reference/    monsters, magic items and player options, generated from the SRD
+  templates/    files for a new campaign, rules corrections, gitignores
+  rulebook_cache/   SRD 5.2 data, so lookups work offline
+tools/          build_starter.py (rebuilds the adventure; maintainers)
+tests/          hooks, ledger, starter, and a real server load
 ```
 
-- **Skills** (namespaced `dnd-dm:`): `dm` (ground rules, dice rule, which file for what), `new-campaign`, `session-start`, `party-mode`, `session-end`, `level-up`, `rules`. Each rule in them came from something that actually went wrong at a real table.
-- **Always-on rules.** A SessionStart hook prints the compact ground rules (dice are never invented, let it fail, never reveal DCs, never auto-decline a held reaction, ...) in D&D projects only.
-- **Hooks.** The Party Mode hooks block a message before it is sent if it breaks the checklist: it doesn't open with the acting player's action, uses banned jargon, shows a DC, or leaves out the combat position list. A guard hook asks for approval before campaign data is pushed to a public repo (below). Another blocks dm20 tools that change campaign state until the session has called `load_campaign` (or `create_campaign`): dm20 starts on the most recently modified campaign, so with several sessions open an early write could land in the wrong one. SessionStart names that default campaign.
-- **No other agents.** The old `AGENTS.md` (a condensed copy for non-Claude agents) is dropped; this is a Claude Code plugin only.
-- **Tool names.** Plugin MCP tools appear as `mcp__plugin_dnd-dm_dm20-protocol__<tool>` and `mcp__plugin_dnd-dm_d20-mcp__<tool>`.
+Three servers do the bookkeeping: **[dm20-protocol](https://github.com/teuschb/dm20-protocol)** (a fork of [BNDYH/dm20-protocol](https://github.com/BNDYH/dm20-protocol): campaigns, characters, combat, rules, Party Mode), **[d20-mcp](https://github.com/saidsurucu/d20-mcp)** (dice), and the plugin's own **ledger**.
+
+**What the hooks do** (only in projects with D&D in them):
+
+| When | What |
+|---|---|
+| Session start | lists your campaigns and the few rules that always hold |
+| Before each answer | hands Claude the brief: what is owed now, where everyone is, what is on file about who's here |
+| Before a message to players | blocks it if it shows a roll that wasn't made, a DC, an internal id or a word your table banned; if a fight message leaves out positions; or if it doesn't open with what the player did |
+| Before damage or a turn change | blocks it while a player still owes an answer about a reaction |
+| Before changing a campaign | blocks it until this session has loaded one, so two sessions can't mix up games |
+| Before `git push` | asks first if campaign data would become public |
+
+A campaign from an older version has no ledger and plays as before; ask Claude to start one.
 
 ## Scope: SRD-only
 
@@ -79,7 +102,7 @@ This work is not affiliated with, endorsed by, or sponsored by Wizards of the Co
 
 Everything Claude creates for a campaign (characters, the DM's secret arc and other spoilers, session notes) lands in the data dir. When the plugin first creates the data dir it writes a `.gitignore` that **ignores `campaigns/` and `events/` by default**: pushing your project can't publish your game, but your campaign isn't backed up until you choose how.
 
-Before your first session, Claude asks how you want to save campaigns:
+After your first session, Claude offers to set up saving:
 
 1. **A separate private repo for campaign data** (recommended). It lives outside the project and is linked in, so game data and project stay apart.
 2. **Your project's own repo, private**, with or without the campaign data in it. A GitHub *fork* of a public repo is always public, so Claude creates a new private repo instead of forking.
@@ -88,18 +111,6 @@ Before your first session, Claude asks how you want to save campaigns:
 Backup matters if your disk dies, or if you want to run the DM from more than one machine. Multiplayer doesn't need git: players connect to your machine through their links. The player-link secrets in each campaign's `party/` folder are never committed, whichever option you pick.
 
 The guard hook (`plugin/scripts/guard_campaign_privacy.py`) asks for your approval before Claude pushes campaign data to a public repo or makes such a repo public, unless you already chose public in step 3. It checks the repo the data dir sits in and, if `campaigns` or `events` is a symlink to a separate repo, that repo.
-
-## Playing
-
-- **Solo:** just play in the chat. Each session, Claude reloads the campaign and rulebooks (`dnd-dm:session-start`).
-- **Multiplayer (Party Mode):** Claude runs `start_party_mode`, which prints a private link (and QR code) per player. Players on your Wi-Fi can use them directly; for phones elsewhere, expose port 8080 (e.g. `tailscale funnel --bg 8080`). Then tell Claude *"check now"* or *"watch for 2 hours"*, and it answers posts as they arrive. Players can turn on notifications with the bell button.
-
-Party Mode only runs while your Claude Code session is open, so it suits play-by-post in bursts: sessions over an evening or a few days, not an always-on server. Every wake-up resends the whole conversation, so usage is roughly wake-ups × context size. To keep it down:
-
-- Run the watch loop from a fresh session, and start over (`/clear`) once it gets long. The loop tells you when it's past ~120k tokens.
-- The loop waits on a background watcher instead of polling, so a quiet table costs nothing until someone posts.
-- Sonnet is plenty for routine loop turns (`/model sonnet`).
-- Optionally cap how large any session can grow by adding `"autoCompactWindow": 200000` to your project's `.claude/settings.json`. On 1M-context models, Claude Code otherwise compacts only near 1M tokens.
 
 ## Upgrading from the clone-the-repo version
 
@@ -116,10 +127,10 @@ Earlier versions were a project folder you cloned and worked inside (`rpg/dnd/..
 
 ```bash
 python3 -m unittest discover -s tests -v                       # everything (the dm20 load needs uvx)
-DND_DM_SKIP_DM20=1 python3 -m unittest discover -s tests -v    # hooks only, no network, about 5 seconds
+DND_DM_SKIP_DM20=1 python3 -m unittest discover -s tests -v    # hooks only, no network, about 25 seconds
 ```
 
-Every test copies `tests/fixtures/project` (one campaign, "Fixture Keep", with two PCs) into a temp dir, so no real campaign is ever read or written. They cover the narration hook (banned words, internal ids, DCs, combat positions and reactions), the lead hook (naming the acting PC, aliases, dialogue), the privacy guard (real git repos plus a fake `gh`), the `hooks.json` matchers for both tool-name prefixes, and a real dm20 run through `bin/dm20` that loads the campaign, the SRD base and the custom overlays. GitHub Actions runs the hook tests on Python 3.9 and 3.13, and the dm20 load in a separate job.
+Every test copies `tests/fixtures/project` (one campaign, "Fixture Keep", with two PCs) into a temp dir, so no real campaign is ever read or written. They cover the hooks, the ledger, the starter adventure, the watcher, the `hooks.json` matchers, and a real dm20 run through `bin/dm20`. GitHub Actions runs the hook tests on Python 3.9 and 3.13, and the dm20 load in a separate job.
 
 The fixture campaign is written by the pinned dm20 itself. After bumping the pin in `plugin/bin/dm20`, regenerate it with `python3 tests/fixtures/make_fixture.py` and commit the result.
 

@@ -127,6 +127,21 @@ class Updates(unittest.TestCase):
         self.assertEqual(got, ["Sneak Attack is the Audit"])
 
 
+    def test_a_sneaking_character_is_kept_from_the_others(self):
+        led = core.empty()
+        core.update(led, {"scene": {"place": "Pier"}, "who": [{"name": "Ann Vale", "side": "pc", "at": "in the skiff", "hidden": True},
+                                                              {"name": "Bo", "side": "pc", "at": "on the pier"}]})
+        view = core.public_view(led)
+        self.assertEqual([w["name"] for w in view["who"]], ["Bo"])
+        self.assertEqual([w["name"] for w in view["own"]], ["Ann Vale"])
+
+    def test_foes_keep_their_whole_name(self):
+        led = core.empty()
+        core.update(led, {"scene": {"place": "Pier"}, "map": {"w": 9, "h": 9}, "who": [
+            {"name": "Ann Vale", "side": "pc", "xy": [0, 0]}, {"name": "Drowned Hand", "side": "foe", "xy": [2, 0]}]})
+        self.assertEqual(core.distances(led), ["from Ann: Drowned Hand 10 ft"])
+
+
 class Dice(unittest.TestCase):
     def test_wrong_sums_and_unrolled_numbers(self):
         self.assertTrue(hooks.dice_problems("Stealth check: 6 + 3 = 10", {6}))

@@ -258,7 +258,7 @@ def distances(led: dict) -> list[str]:
             continue
         others = sorted(((dist(w["xy"], o["xy"]), m) for m, o in placed.items() if m != n), key=lambda x: x[0])
         if others:
-            out.append(f"from {short(n)}: " + ", ".join(f"{short(m)} {d} ft" for d, m in others[:8]))
+            out.append(f"from {call(led, n)}: " + ", ".join(f"{call(led, m)} {d} ft" for d, m in others[:8]))
     return out
 
 
@@ -281,13 +281,13 @@ def ascii_map(led: dict) -> str:
     for name, who in led["who"].items():
         if not who.get("xy"):
             continue
-        letters = [c for c in short(name).upper() if c.isalnum()] + list("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+        letters = [c for c in call(led, name).upper() if c.isalnum()] + list("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
         ch = next(c for c in letters if c not in used)
         used.add(ch)
         x, y = who["xy"]
         if 0 <= x < w and 0 <= y < h:
             grid[y][x] = ch
-        legend.append(f"{ch} {short(name)}" + (" (hidden from players)" if who.get("hidden") else ""))
+        legend.append(f"{ch} {call(led, name)}" + (" (hidden from players)" if who.get("hidden") else ""))
     return "\n".join(" ".join(r) for r in grid) + "\n" + " | ".join(legend)
 
 
@@ -302,6 +302,11 @@ def short(name: str) -> str:
     if len(parts) > 1 and parts[0].lower() in _TITLES:
         return name
     return parts[0] if parts else name
+
+
+def call(led: dict, name: str) -> str:
+    """short() for people; a foe keeps its whole name ('Drowned Hand', 'Roped sailor')."""
+    return name if (led["who"].get(name) or {}).get("side") == "foe" else short(name)
 
 
 # -------------------------------------------------------------------- update
@@ -435,20 +440,20 @@ def update(led: dict, args: dict, campaign: Path | None = None) -> list[str]:
                 raise LedgerError(f"who: {name} at {xy} is off the {m['w']}x{m['h']} map (squares count from 0)")
             clash = [n for n, o in led["who"].items() if n != name and o.get("xy") == xy]
             if clash:
-                notes.append(f"CHECK: {short(name)} and {short(clash[0])} are both on square {xy}.")
+                notes.append(f"CHECK: {call(led, name)} and {call(led, clash[0])} are both on square {xy}.")
             blocked = [f for f in (m or {}).get("features", []) if f.get("kind") == "wall" and _inside(f, xy)]
             if blocked:
-                notes.append(f"CHECK: {short(name)} is inside {blocked[0].get('name') or 'a wall'}.")
+                notes.append(f"CHECK: {call(led, name)} is inside {blocked[0].get('name') or 'a wall'}.")
             if cur.get("xy") and cur["xy"] != xy:
                 feet = dist(cur["xy"], xy)
                 speed = (chars.get(name) or {}).get("speed") or 30
                 over = f" That is more than a {speed} ft move: Dash or two turns?" if feet > speed else ""
-                notes.append(f"{short(name)} moved {feet} ft.{over}")
+                notes.append(f"{call(led, name)} moved {feet} ft.{over}")
             new["xy"] = xy
         elif "at" in w and cur.get("xy") and w["at"] != cur.get("at"):
             new.pop("xy", None)
             if led.get("map"):
-                notes.append(f"{short(name)} has a new spot but no square; give xy to keep distances right.")
+                notes.append(f"{call(led, name)} has a new spot but no square; give xy to keep distances right.")
         led["who"][name] = new
         if name not in known:
             known.append(name)
@@ -698,13 +703,13 @@ def brief(led: dict, campaign: Path | None = None, text: str = "", party: bool =
             if w.get("doing"):
                 bits.append(w["doing"])
             if w.get("hidden"):
-                bits.append("HIDDEN from players")
+                bits.append("out of the others' sight" if w.get("side") == "pc" else "HIDDEN from players")
             c = chars.get(n)
             if c:
                 cond = ", ".join(map(str, c.get("conditions") or []))
                 bits.append(f"HP {c.get('hit_points_current')}/{c.get('hit_points_max')}, AC {c.get('armor_class')}"
                             + (f", {cond}" if cond else ""))
-            L.append(f"- {short(n)} [{w.get('side')}]: " + "; ".join(b for b in bits if b))
+            L.append(f"- {call(led, n)} [{w.get('side')}]: " + "; ".join(b for b in bits if b))
         d = distances(led)
         if d:
             L.append("DISTANCES (computed): " + " | ".join(d))
@@ -713,7 +718,7 @@ def brief(led: dict, campaign: Path | None = None, text: str = "", party: bool =
         L.append("ON FILE about who is here or named:")
         label = {"knows": "knows", "doesnt_know": "does NOT know", "reskin": "agreed flavor", "said": "said",
                  "deal": "deal", "ruling": "ruling", "detail": "fact"}
-        L += [f"- {', '.join(short(a) for a in f['about'])} ({label[f['kind']]}): {_clip(f['text'], 220)}" for f in facts]
+        L += [f"- {', '.join(f['about'])} ({label[f['kind']]}): {_clip(f['text'], 220)}" for f in facts]
     if campaign:
         ws = set(words(text))
         people = npcs(campaign)
@@ -770,8 +775,10 @@ def recall(led: dict, campaign: Path, about: str) -> str:
 
 def public_view(led: dict, campaign: Path | None = None) -> dict:
     """Only what players may see. Anything hidden, secret or DM-only is left out by construction."""
-    who = [{"name": n, "short": short(n), "side": w.get("side"), "at": w.get("at", ""), "xy": w.get("xy")}
-           for n, w in led["who"].items() if not w.get("hidden")]
+    spots = [({"name": n, "short": call(led, n), "side": w.get("side"), "at": w.get("at", ""), "xy": w.get("xy")}, bool(w.get("hidden")))
+             for n, w in led["who"].items()]
+    who = [e for e, hidden in spots if not hidden]
+    own = [e for e, hidden in spots if hidden and e["side"] == "pc"]  # the server shows each only to its own player
     m = led.get("map")
     if m:
         m = {"w": m["w"], "h": m["h"], "features": [{k: f[k] for k in ("name", "kind", "x", "y", "w", "h")}
@@ -782,7 +789,7 @@ def public_view(led: dict, campaign: Path | None = None) -> dict:
             for a in f["about"]:
                 people.setdefault(a, []).append(f["text"])
     return {"v": 1, "place": led["scene"].get("place", ""), "time": time_words(led["now"]), "day": led["now"] // DAY + 1,
-            "clock": f"{led['now'] % DAY // 60:02d}:{led['now'] % 60:02d}", "who": who, "map": m,
+            "clock": f"{led['now'] % DAY // 60:02d}:{led['now'] % 60:02d}", "who": who, "own": own, "map": m,
             "threads": [{"kind": t["kind"], "text": t["text"]} for t in led["threads"] if t.get("public")],
             "closed": [{"kind": t["kind"], "text": t["text"], "how": t.get("how", "")}
                        for t in led.get("closed", []) if t.get("public")][-8:],

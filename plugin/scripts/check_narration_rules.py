@@ -10,8 +10,10 @@ were prose-only rules:
      (<campaign>/narration_rules.json -> "banned_words"), in public narrative
      or private messages. No internal ids (act_/res_) anywhere a player sees.
      No "beat" used as a pacing term, and no DCs in public narrative.
-  2. Positions (combat only, party_resolve_action): a public narrative must
-     include a "where everyone is" list.
+  2. Positions (combat only, party_resolve_action): players must be able to see
+     where everyone is. With a ledger that places the fighters, their page has a
+     live map and this passes; otherwise the public narrative must include a
+     "where everyone is" list.
   3. Reactions (combat only, party_resolve_action): when a public narrative
      resolves an attack or save, dm_notes must say how PC reactions were
      handled ("reactions: none possible" / "reactions: offered to <PC>" / ...).
@@ -76,6 +78,16 @@ def word_problems(public: str, private: list[str], banned: dict[str, str]) -> li
     return problems
 
 
+def map_is_live(campaign_dir: Path) -> bool:
+    """The players' page already shows positions: PCs and at least one foe are placed."""
+    try:
+        table = json.loads((campaign_dir / "table_public.json").read_text(encoding="utf-8"))
+        sides = {w.get("side") for w in table.get("who", []) if w.get("xy") or w.get("at")}
+        return bool(table.get("map")) and "foe" in sides and "pc" in sides
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
 def check(tool_name: str, tool_input: dict) -> str | None:
     campaign_dir = campaign_for(tool_input)
     if not campaign_dir:
@@ -92,10 +104,11 @@ def check(tool_name: str, tool_input: dict) -> str | None:
     state_file = campaign_dir / "game_state.json"
     in_combat = state_file.exists() and json.loads(state_file.read_text(encoding="utf-8")).get("in_combat")
     if in_combat and public and tool_name.endswith("party_resolve_action"):
-        if not POSITIONS_RE.search(public) and "[positions-exempt:" not in notes.lower():
+        if not POSITIONS_RE.search(public) and "[positions-exempt:" not in notes.lower() and not map_is_live(campaign_dir):
             problems.append(
                 'combat is live but the narrative has no "Where everyone is" list '
-                "(each PC and enemy, with rough distances)"
+                "(each PC and enemy, with rough distances), and the ledger has no map with "
+                "everyone placed, which would do instead"
             )
         if ROLL_RE.search(public) and not REACTIONS_RE.search(notes):
             problems.append(
@@ -107,7 +120,7 @@ def check(tool_name: str, tool_input: dict) -> str | None:
 
     if problems:
         return (
-            "Blocked by the DM_LOOP.md pre-send checklist: "
+            "Blocked by the pre-send checklist: "
             + "; ".join(problems)
             + ". Fix and resend. Deliberate exceptions: [words-exempt: why] or "
             "[positions-exempt: why] in dm_notes."
