@@ -21,13 +21,16 @@ Each block lists the **part that must land** and several **doors** into it.
 The party picks the door. If they pick none, the clock (§6) advances and the
 story finds them.
 
+### Opening scene — the exact words
+_(a face, a problem already happening, something to do in the first ten seconds; no history lesson)_
+
 **The opening mission introduces the main conflict.** Session 1 puts the party in
 contact with the central theme, faction or problem of the campaign, and gives each
 PC a personal reason to care (tied to their backstory hook) that's said on screen.
 No generic warm-up job that only connects later.
 
 ## 6. The clock — how the arc moves without the party
-_(one step per session the party doesn't interfere; what happens at the end)_
+_(two or three pressures, each a list of steps on a schedule, every step something the players could see, hear or be told about; what happens at the end. Put them in the ledger as `pressures`, which is what makes them happen.)_
 
 ## 7. Endings — at least three, all valid
 

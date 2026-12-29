@@ -1,0 +1,19 @@
+{
+  "name": "The Third Bell",
+  "summary": "A harbour town where the bell strikes a third time, nobody rings it, and people walk into the sea.",
+  "levels": "1-3", "players": "1-4", "hours": "3-4",
+  "characters": {
+    "Brannoch Hale": {"who": "dwarf fighter, ex-soldier; his sister walked into the sea three nights ago",
+      "stake": "His sister Orla walked into the harbour three nights ago. She is asleep in the Salt Room. HALE is on the bell, so he hears the count too.",
+      "goal": "Find Orla Hale, who walked into the harbour three nights ago.", "at": "halfway down the harbour steps", "xy": [3, 1]},
+    "Teasel Underbough": {"who": "halfling rogue; her partner vanished with both their shares",
+      "stake": "Her cousin and partner Posy Underbough vanished five nights ago with both their shares, 60 gp. Posy is asleep in the Salt Room with the money still in her boot. UNDERBOUGH is on the bell.",
+      "goal": "Find Posy Underbough, and the sixty gold she was carrying.", "at": "on the harbour wall by the lamp", "xy": [6, 1]},
+    "Sister Ione Marsh": {"who": "human cleric; the old priest who raised her stopped answering letters",
+      "stake": "Father Aldous Marsh raised her and gave her his name. His last letter said something was wrong with the new bell. He started chiselling MARSH off it and was called before he finished.",
+      "goal": "Find Father Aldous Marsh, who stopped answering letters.", "at": "at the top of the harbour steps", "xy": [4, 0]},
+    "Cael Verrin": {"who": "elf wizard; a name on the bell is his",
+      "stake": "VERRIN is one of the seven names, and he dreams of someone counting. His cousin Lis is already asleep in the Salt Room. Deaf old Nan Verrin is his great-aunt and has been waiting for someone to ask her.",
+      "goal": "Learn why Cael Verrin dreams of someone counting to seven.", "at": "by the net racks at the top of the steps", "xy": [1, 1]}
+  }
+}

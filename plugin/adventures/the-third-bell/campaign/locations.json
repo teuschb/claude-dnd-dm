@@ -1,0 +1,95 @@
+{
+  "Harbour steps": {
+    "id": "BLDrgkA2",
+    "name": "Harbour steps",
+    "location_type": "landing",
+    "description": "Twenty worn steps from the square down into the harbour. A lamp on a bracket, mooring rings, a skiff.",
+    "population": null,
+    "government": null,
+    "notable_features": [
+      "mooring rope coiled at the top",
+      "oil lamp on an iron bracket",
+      "skiff with a boathook"
+    ],
+    "npcs": [],
+    "connections": [],
+    "notes": "High water at 10:00 and 22:00, low at 04:00 and 16:00."
+  },
+  "The Dry Dog": {
+    "id": "eG6RYqDB",
+    "name": "The Dry Dog",
+    "location_type": "inn",
+    "description": "The inn on the square. Chowder, low beams, and a wall where people pin what the missing left behind.",
+    "population": null,
+    "government": null,
+    "notable_features": [
+      "the wall of the missing",
+      "founders' stone in the square outside, seven worn names"
+    ],
+    "npcs": [],
+    "connections": [],
+    "notes": "Rooms 5 sp. Nan Verrin has the corner by the fire."
+  },
+  "Harbour tower": {
+    "id": "LvMqvqcL",
+    "name": "Harbour tower",
+    "location_type": "tower",
+    "description": "The harbourmaster's office below, forty steps, and the bell above.",
+    "population": null,
+    "government": null,
+    "notable_features": [
+      "the bell, seven names round its lip",
+      "Edda's account book",
+      "a small coat on a hook"
+    ],
+    "npcs": [],
+    "connections": [],
+    "notes": "South side of the square. Locked at night (DC 12). Striking off a name wakes that sleeper."
+  },
+  "The salt works": {
+    "id": "DZyWCfpS",
+    "name": "The salt works",
+    "location_type": "works",
+    "description": "White heaps, a boarded pump-house, and a cellar with a grate in its floor.",
+    "population": null,
+    "government": null,
+    "notable_features": [
+      "brine pool",
+      "sluice wheel",
+      "wet footprints that go in and don't come out"
+    ],
+    "npcs": [],
+    "connections": [],
+    "notes": "Half a mile west along the shore. The grate is clear at 04:00 and 16:00 for two hours."
+  },
+  "The Salt Room": {
+    "id": "oW4NhGGX",
+    "name": "The Salt Room",
+    "location_type": "cave",
+    "description": "A pale cave under the salt works, with a black pool.",
+    "population": null,
+    "government": null,
+    "notable_features": [
+      "seven shelves of salt",
+      "a chair"
+    ],
+    "npcs": [],
+    "connections": [],
+    "notes": "DM only until found. Floods to the shoulder at high water."
+  },
+  "The drowned chapel": {
+    "id": "gCb4jvdn",
+    "name": "The drowned chapel",
+    "location_type": "ruin",
+    "description": "A roofless chapel out on the mud, reachable at low water.",
+    "population": null,
+    "government": null,
+    "notable_features": [
+      "the pit the bell came out of",
+      "a broken chisel"
+    ],
+    "npcs": [],
+    "connections": [],
+    "notes": "Father Aldous's chisel, matching the half-struck MARSH on the bell."
+  }
+}

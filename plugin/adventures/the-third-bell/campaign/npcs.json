@@ -1,0 +1,93 @@
+{
+  "Pim Sallow": {
+    "id": "F8NfouEr",
+    "name": "Pim Sallow",
+    "description": "A nine-year-old with wet sleeves who counts things out loud.",
+    "bio": "Has seen three people walk into the sea (Orla Hale, Posy Underbough, Father Aldous) and told no one, because nobody asked. Will follow the characters if told not to.",
+    "race": "Human",
+    "occupation": "netmaker's son",
+    "location": "Harbour steps",
+    "attitude": "friendly",
+    "notes": "",
+    "stats": null,
+    "relationships": {}
+  },
+  "Jory Sallow": {
+    "id": "Ktr2CYDs",
+    "name": "Jory Sallow",
+    "description": "Pim's father, a big quiet netmaker.",
+    "bio": "Called on day 1. Remembers a woman's voice counting, and 'a room under the salt, and all of them breathing'. Will go again the next night the bell calls his name unless SALLOW is struck off or he can't hear.",
+    "race": "Human",
+    "occupation": "netmaker",
+    "location": "Harbour steps",
+    "attitude": "neutral",
+    "notes": "",
+    "stats": null,
+    "relationships": {}
+  },
+  "Edda Roake": {
+    "id": "vjNTukQ5",
+    "name": "Edda Roake",
+    "description": "The harbourmaster, fifties, brisk, a child's scarf under her coat.",
+    "bio": "Raised the bell ten nights ago because a voice in the fog promised her drowned son Wil back. Paid the divers forty gold herself. Knows people are being taken; tells herself they'll be returned with him. Has NOT seen the seventh name, ROAKE, under the barnacles. Obvious questions: 'The bell guides the boats.' 'People leave towns.' About Wil: 'He's coming home.'",
+    "race": "Human",
+    "occupation": "harbourmaster",
+    "location": "Harbour tower",
+    "attitude": "neutral",
+    "notes": "",
+    "stats": null,
+    "relationships": {}
+  },
+  "Corm Tarrow": {
+    "id": "rsqLMgiY",
+    "name": "Corm Tarrow",
+    "description": "The night watchman, thirty, a lantern he holds too tight.",
+    "bio": "Strikes two at 22:00 and hears three, with the rope still in his hand. His brother Finch was taken. Edda told him to say nothing. Has seen a light behind the salt-works grate at low water. Kindness opens him; threats make him stammer and lie. Guard statistics.",
+    "race": "Human",
+    "occupation": "night watchman",
+    "location": "Harbour tower",
+    "attitude": "neutral",
+    "notes": "",
+    "stats": null,
+    "relationships": {}
+  },
+  "Nan Verrin": {
+    "id": "6kPjKjyP",
+    "name": "Nan Verrin",
+    "description": "The net-mender, eighty, deaf as a post and delighted by company.",
+    "bio": "Knows the founders' rhyme and will recite it to anyone who writes the question down or lets her read their lips. Being deaf, she never feels the bell. Remembers her grandmother washing chapel mud out of her skirts the night they sank it.",
+    "race": "Human",
+    "occupation": "net-mender",
+    "location": "The Dry Dog",
+    "attitude": "friendly",
+    "notes": "",
+    "stats": null,
+    "relationships": {}
+  },
+  "Barrow": {
+    "id": "iLyizeyg",
+    "name": "Barrow",
+    "description": "Nan's mastiff. Sneezes.",
+    "bio": "Mastiff statistics. Growls at the salt works and will track a sleeper from a piece of clothing.",
+    "race": "Mastiff",
+    "occupation": "dog",
+    "location": "The Dry Dog",
+    "attitude": "friendly",
+    "notes": "",
+    "stats": null,
+    "relationships": {}
+  },
+  "Mother Skerry": {
+    "id": "QKaw98K2",
+    "name": "Mother Skerry",
+    "description": "A patient voice in the fog.",
+    "bio": "Sea Hag statistics, 52 HP; loses 7 for each sleeper woken. She kept the storms off for ninety years and was never paid. She keeps the letter of any bargain. She lied once: Wil Roake drowned and she doesn't have him. She'll admit it if asked in so many words.",
+    "race": "Sea hag",
+    "occupation": "creditor",
+    "location": "The Salt Room",
+    "attitude": "hostile",
+    "notes": "",
+    "stats": null,
+    "relationships": {}
+  }
+}
