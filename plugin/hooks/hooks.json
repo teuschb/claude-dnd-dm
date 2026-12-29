@@ -37,6 +37,12 @@
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/check_narration_rules.py\"",
             "timeout": 10,
             "statusMessage": "Checking narration against the DM pre-send checklist"
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/ledger_hooks.py\" dice",
+            "timeout": 10,
+            "statusMessage": "Checking the dice shown were really rolled"
           }
         ]
       },
@@ -48,6 +54,33 @@
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/check_narration_rules.py\"",
             "timeout": 10,
             "statusMessage": "Checking narration against the DM pre-send checklist"
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/ledger_hooks.py\" dice",
+            "timeout": 10,
+            "statusMessage": "Checking the dice shown were really rolled"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__plugin_dnd-dm_dm20-protocol__(update_character|bulk_update_characters|combat_action|apply_effect|next_turn|end_combat)|mcp__dm20-protocol__(update_character|bulk_update_characters|combat_action|apply_effect|next_turn|end_combat)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/ledger_hooks.py\" held",
+            "timeout": 10,
+            "statusMessage": "Checking for reactions still open"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__plugin_dnd-dm_ledger__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/ledger_hooks.py\" campaign",
+            "timeout": 10
           }
         ]
       },
@@ -70,6 +103,48 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/guard_active_campaign.py\" post",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__plugin_dnd-dm_dm20-protocol__party_pop_action|mcp__dm20-protocol__party_pop_action",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/ledger_hooks.py\" pop",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__plugin_dnd-dm_d20-mcp__.*|mcp__d20-mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/ledger_hooks.py\" roll",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/ledger_hooks.py\" prompt",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/ledger_hooks.py\" stop",
             "timeout": 10
           }
         ]
