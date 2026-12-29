@@ -43,7 +43,7 @@ It opts the project in and copies the adventure. Then go to 3 with `The Third Be
 
 In one step: `load_campaign("<name>")` and Read `<campaign folder>/CAMPAIGN_ARC.md`. In the next: `ledger_read` (skip it if the campaign has no ledger) and `get_character` for each player character. Rulebooks come back with the campaign; reload them only if `load_campaign` says some are missing.
 
-Follow the campaign's own `CLAUDE.md`, `DM_LOOP.md` or `setting.md` where it has them: they win over this plugin's defaults. If the arc is missing or still has `<...>` placeholders, have the `worldkeeper` agent write it first (`dnd-dm:new-campaign`, "The secret plan").
+Follow the campaign's own `CLAUDE.md`, `DM_LOOP.md` or `setting.md` where it has them: they win over this plugin's defaults. If the arc is missing or still has `<...>` placeholders, have the `worldkeeper` agent write it first (`dnd-dm:new-campaign`, "The secret plan"). Its "the plan is written" is for you; go straight to the scene.
 
 - **Session 1:** play the arc's opening as written. No preamble, no summary of the setting; what the character already knows can come out in the scene.
 - **Later sessions:** two or three sentences of story recap ending on what's unresolved, then the scene, in motion. If in-world time passed between sessions, or the last session ended on a chapter, let the `worldkeeper` agent move the world first ("take the off-screen turn").

@@ -1,8 +1,8 @@
 ---
 # System
-dm20_id: jCddrPcT
+dm20_id: NAkq37zh
 dm20_version: 25
-dm20_last_sync: "2026-12-29T18:16:10"
+dm20_last_sync: "2026-12-29T22:40:42"
 
 # Identity
 name: Brannoch Hale
@@ -49,7 +49,7 @@ spells_known: []
 # Equipment
 equipment:
   weapon_main:
-    id: GC45xbCH
+    id: ZfuefXgD
     name: Greatsword
     description: null
     quantity: 1
@@ -66,7 +66,7 @@ equipment:
       category: Martial Melee
   weapon_off: null
   armor:
-    id: zim2xuHm
+    id: EQvo7Ges
     name: Chain Mail
     description: null
     quantity: 1
@@ -81,7 +81,7 @@ equipment:
         max_bonus: 0
   shield: null
 inventory:
-- id: baW3ZpfV
+- id: AFg37C9Z
   name: Flail
   description: null
   quantity: 1
@@ -93,7 +93,7 @@ inventory:
     range:
       normal: 5
     category: Martial Melee
-- id: e6LSLXnH
+- id: ypqjVF8W
   name: Javelin
   description: null
   quantity: 8
@@ -107,7 +107,7 @@ inventory:
     range:
       normal: 5
     category: Simple Melee
-- id: PfLTqnqn
+- id: ejukqRep
   name: Dungeoneer's Pack
   description: null
   quantity: 1
@@ -115,7 +115,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: 9twjnERg
+- id: kjZKHyBH
   name: Spear
   description: null
   quantity: 1
@@ -130,7 +130,7 @@ inventory:
     range:
       normal: 5
     category: Simple Melee
-- id: spv9wdv5
+- id: fN9PJkjG
   name: Shortbow
   description: null
   quantity: 1
@@ -146,7 +146,7 @@ inventory:
       normal: 80
       long: 320
     category: Simple Ranged
-- id: AEVpJWLp
+- id: hUcGu8XT
   name: Arrows
   description: null
   quantity: 20
@@ -154,7 +154,7 @@ inventory:
   value: null
   item_type: ammunition
   properties: {}
-- id: JvAp9jbD
+- id: wqRrb7wR
   name: Healer's Kit
   description: null
   quantity: 1
@@ -162,7 +162,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: kbqnstM7
+- id: PWmcAi3u
   name: Quiver
   description: null
   quantity: 1
@@ -170,7 +170,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: sU5qTTbf
+- id: p9A6f3Vr
   name: Traveler's Clothes
   description: null
   quantity: 1
@@ -178,7 +178,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: 2rJiUHqx
+- id: J5e88VEn
   name: Gold Pieces
   description: null
   quantity: 18
@@ -186,7 +186,7 @@ inventory:
   value: 1 gp
   item_type: currency
   properties: {}
-- id: nXJvFbsd
+- id: KBriFvqc
   name: Dice, bone, slightly unfair
   description: null
   quantity: 1

@@ -58,11 +58,6 @@ class Updates(unittest.TestCase):
         self.up(done=[{"id": "t1", "how": "he came empty-handed"}])
         self.assertFalse(any("OWED" in o for o in core.obligations(self.led)))
 
-    def test_promise_needs_a_time_or_an_event(self):
-        with self.assertRaises(core.LedgerError):
-            self.up(threads=[{"kind": "promise", "text": "I'll be in touch"}])
-        self.up(threads=[{"kind": "promise", "text": "I'll be in touch", "when": "the tide turns"}])
-
     def test_pressure_fires_with_time_and_stays_owed_until_shown(self):
         self.up(pressures=[{"name": "Grey", "every": "6h", "steps": ["a boat burns", "the gate closes"]}])
         self.assertTrue(any("a boat burns" in n for n in self.up(advance="6h")))
@@ -135,6 +130,19 @@ class Updates(unittest.TestCase):
         self.assertEqual([w["name"] for w in view["who"]], ["Bo"])
         self.assertEqual([w["name"] for w in view["own"]], ["Ann Vale"])
 
+    def test_times_a_model_writes(self):
+        now = core.parse_when("day 2 18:00", 0)
+        self.assertEqual(core.parse_when("36h", now), now + 36 * 60)
+        self.assertEqual(core.parse_when("1d", now), now + core.DAY)
+        self.assertEqual(core.parse_when("in 2 hours", now), now + 120)
+        self.assertEqual(core.parse_when("6pm", now), now + core.DAY)
+
+    def test_a_promise_without_a_time_is_kept_and_queried(self):
+        led = core.empty()
+        notes = core.update(led, {"threads": [{"kind": "promise", "text": "Bring the culprit"}]})
+        self.assertEqual(led["threads"][0]["text"], "Bring the culprit")
+        self.assertIn("has no time", " ".join(notes))
+
     def test_foes_keep_their_whole_name(self):
         led = core.empty()
         core.update(led, {"scene": {"place": "Pier"}, "map": {"w": 9, "h": 9}, "who": [
@@ -205,7 +213,7 @@ class Wired(unittest.TestCase):
         lines = [json.dumps({"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {}}),
                  json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}),
                  rpc(1, "ledger_update", {"advance": "1h", "scene": {"place": "Gate"}}),
-                 rpc(2, "ledger_update", {"advance": "1h", "threads": [{"kind": "promise", "text": "no date"}]}),
+                 rpc(2, "ledger_update", {"advance": "1h", "threads": [{"kind": "wish", "text": "no such kind"}]}),
                  rpc(3, "ledger_update", {"campaign": "../..", "advance": "1h"}), rpc(4, "ledger_read", {})]
         run = subprocess.run([sys.executable, str(SCRIPTS / "ledger_server.py")], input="\n".join(lines) + "\n", capture_output=True,
                              text=True, env=self.env, cwd=self.proj, timeout=20)

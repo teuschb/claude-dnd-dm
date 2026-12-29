@@ -93,7 +93,8 @@ def parse_when(value, now: int) -> int | None:
     if isinstance(value, dict):
         return (int(value.get("day", now // DAY + 1)) - 1) * DAY + parse_clock(value.get("time", "00:00"))
     t = str(value).strip().lower()
-    if t.startswith("+"):
+    t = re.sub(r"^in\s+(?=\d)", "+", t)
+    if t.startswith("+") or re.fullmatch(r"(\d+(\.\d+)?\s*(days?|d|hours?|hrs?|h|minutes?|mins?|m)\b[\s,]*)+", t):
         return now + parse_span(t)
     m = re.fullmatch(r"day\s*(\d+)[,\s]*(?:at\s+)?(.*)", t)
     if m:
@@ -479,8 +480,9 @@ def update(led: dict, args: dict, campaign: Path | None = None) -> list[str]:
             raise LedgerError("threads: each new thread needs text")
         due = parse_when(t.get("due"), led["now"])
         if kind == "promise" and due is None and not t.get("when"):
-            raise LedgerError(f"threads: the promise '{t['text'][:60]}' needs a due time (due: '+3h', 'dusk', "
-                              "'day 3 18:00') or an event (when: 'the tide turns'), or it will be forgotten")
+            t = {**t, "when": "the chance comes"}
+            notes.append(f"CHECK: the promise '{t['text'][:60]}' has no time. If someone else has to keep it, give it a due "
+                         "('+3h', 'dusk', 'day 3 18:00') or an event (when), or it will be forgotten.")
         led["threads"].append({"id": _new_id(led, "t"), "kind": kind, "text": str(t["text"]), "dm": t.get("dm", ""),
                                "who": t.get("who", ""), "due": due, "when": t.get("when", ""),
                                "public": bool(t.get("public", kind in PUBLIC_KINDS)), "since": led["now"]})

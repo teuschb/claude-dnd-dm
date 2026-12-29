@@ -1,8 +1,8 @@
 ---
 # System
-dm20_id: Ho9UnCDm
+dm20_id: MAQR3x5Q
 dm20_version: 23
-dm20_last_sync: "2026-12-29T18:16:10"
+dm20_last_sync: "2026-12-29T22:40:42"
 
 # Identity
 name: Sister Ione Marsh
@@ -45,7 +45,7 @@ spellcasting_ability: wisdom
 spell_slots: {'1': 2}
 spell_slots_used: {}
 spells_known:
-- id: nJ9hjEv9
+- id: HmPdmoiz
   name: Guidance
   level: 0
   school: Divination
@@ -59,7 +59,7 @@ spells_known:
     the creature adds 1d4 to any ability check using the chosen skill.
   material_components: null
   prepared: true
-- id: Qgk8wKc5
+- id: Wnd5KSGX
   name: Sacred Flame
   level: 0
   school: Evocation
@@ -75,7 +75,7 @@ spells_known:
     this save.
   material_components: null
   prepared: true
-- id: pQsonfFc
+- id: 3BCBEzto
   name: Thaumaturgy
   level: 0
   school: Transmutation
@@ -105,7 +105,7 @@ spells_known:
     Tremors. You cause harmless tremors in the ground for 1 minute.'
   material_components: null
   prepared: true
-- id: rvWz9DXo
+- id: VTB28jKX
   name: Light
   level: 0
   school: Evocation
@@ -124,7 +124,7 @@ spells_known:
     you cast it again.'
   material_components: a firefly or phosphorescent moss
   prepared: true
-- id: APYhCzAA
+- id: 8pp8z2hm
   name: Spare the Dying
   level: 0
   school: Necromancy
@@ -138,7 +138,7 @@ spells_known:
     The creature becomes Stable.
   material_components: null
   prepared: true
-- id: tDNf2CGv
+- id: BiyJSGn2
   name: Mending
   level: 0
   school: Transmutation
@@ -158,7 +158,7 @@ spells_known:
     such an object.'
   material_components: two lodestones
   prepared: true
-- id: hzC28QUm
+- id: eWu4hLCk
   name: Bless
   level: 1
   school: Enchantment
@@ -174,7 +174,7 @@ spells_known:
     the attack roll or save.
   material_components: a Holy Symbol, worth 5+ GP
   prepared: true
-- id: qzBNmQTa
+- id: KAdR2D6G
   name: Cure Wounds
   level: 1
   school: Abjuration
@@ -188,7 +188,7 @@ spells_known:
     your spellcasting ability modifier.
   material_components: null
   prepared: true
-- id: qjR4Wxu7
+- id: RudFYj3S
   name: Healing Word
   level: 1
   school: Abjuration
@@ -201,7 +201,7 @@ spells_known:
     Points equal to 2d4 plus your spellcasting ability modifier.
   material_components: null
   prepared: true
-- id: rTCToEXN
+- id: aktyL6mn
   name: Shield of Faith
   level: 1
   school: Abjuration
@@ -216,7 +216,7 @@ spells_known:
     granting it a +2 bonus to AC for the duration.
   material_components: a prayer scroll
   prepared: true
-- id: z3NM359d
+- id: Sgr3eZov
   name: Sanctuary
   level: 1
   school: Abjuration
@@ -240,7 +240,7 @@ spells_known:
 # Equipment
 equipment:
   weapon_main:
-    id: a9HvA84G
+    id: zAFm2tTM
     name: Mace
     description: null
     quantity: 1
@@ -254,7 +254,7 @@ equipment:
       category: Simple Melee
   weapon_off: null
   armor:
-    id: TbxhNfAE
+    id: iNSjPzEm
     name: Chain Shirt
     description: null
     quantity: 1
@@ -268,7 +268,7 @@ equipment:
         dex_bonus: true
         max_bonus: 2
   shield:
-    id: fkbyw8Tb
+    id: ao2eQsuD
     name: Shield
     description: null
     quantity: 1
@@ -281,7 +281,7 @@ equipment:
         base: 2
         dex_bonus: false
 inventory:
-- id: BYVyBYv2
+- id: BSN59Ka3
   name: Holy Symbol
   description: null
   quantity: 2
@@ -289,7 +289,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: 3WaCYFFy
+- id: wJGq5tow
   name: Priest's Pack
   description: null
   quantity: 1
@@ -297,7 +297,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: rwSvrEgq
+- id: r7A8Ag5j
   name: Calligrapher's Supplies
   description: null
   quantity: 1
@@ -305,7 +305,7 @@ inventory:
   value: null
   item_type: tool
   properties: {}
-- id: p5wGKpGF
+- id: GBLy6WnC
   name: Book
   description: null
   quantity: 1
@@ -313,7 +313,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: 38q5sELY
+- id: zjHJ8NBP
   name: Parchment
   description: null
   quantity: 10
@@ -321,7 +321,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: sJDacqWp
+- id: XB8CHB4v
   name: Robe
   description: null
   quantity: 1
@@ -329,7 +329,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: khtfBvEK
+- id: 42i6FXs6
   name: Gold Pieces
   description: null
   quantity: 15

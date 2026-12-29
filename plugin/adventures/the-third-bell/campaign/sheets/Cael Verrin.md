@@ -1,8 +1,8 @@
 ---
 # System
-dm20_id: 3wUUcRrL
+dm20_id: KGCdNnQ8
 dm20_version: 22
-dm20_last_sync: "2026-12-29T18:16:10"
+dm20_last_sync: "2026-12-29T22:40:42"
 
 # Identity
 name: Cael Verrin
@@ -45,7 +45,7 @@ spellcasting_ability: intelligence
 spell_slots: {'1': 2}
 spell_slots_used: {}
 spells_known:
-- id: FERtNN5R
+- id: LFyNPVBK
   name: Light
   level: 0
   school: Evocation
@@ -64,7 +64,7 @@ spells_known:
     you cast it again.'
   material_components: a firefly or phosphorescent moss
   prepared: true
-- id: Rgpj6bgK
+- id: wiRSdA4X
   name: Mage Hand
   level: 0
   school: Conjuration
@@ -88,7 +88,7 @@ spells_known:
     The hand can''t attack, activate magic items, or carry more than 10 pounds.'
   material_components: null
   prepared: true
-- id: eXe5JmTL
+- id: qJziS4ZU
   name: Ray of Frost
   level: 0
   school: Evocation
@@ -103,7 +103,7 @@ spells_known:
     damage, and its Speed is reduced by 10 feet until the start of your next turn.
   material_components: null
   prepared: true
-- id: M4oFPcEi
+- id: jteNPvXq
   name: Fire Bolt
   level: 0
   school: Evocation
@@ -119,7 +119,7 @@ spells_known:
     worn or carried.
   material_components: null
   prepared: true
-- id: KeVgUHE8
+- id: pxjmSMB4
   name: Minor Illusion
   level: 0
   school: Illusion
@@ -149,7 +149,7 @@ spells_known:
     image reveals it to be an illusion, since things can pass through it.'
   material_components: a bit of fleece
   prepared: true
-- id: GirL2hDX
+- id: CS4r5DWG
   name: Prestidigitation
   level: 0
   school: Transmutation
@@ -183,7 +183,7 @@ spells_known:
     no damage and has no monetary worth.'
   material_components: null
   prepared: true
-- id: NmZeV44m
+- id: 7Zhwubhf
   name: Detect Magic
   level: 1
   school: Divination
@@ -203,7 +203,7 @@ spells_known:
     thin sheet of lead.'
   material_components: null
   prepared: true
-- id: au6pHhbu
+- id: pvuAmS2w
   name: Mage Armor
   level: 1
   school: Abjuration
@@ -219,7 +219,7 @@ spells_known:
     early if the target dons armor.
   material_components: a piece of cured leather
   prepared: true
-- id: xbG9TEBU
+- id: rMzmLAzf
   name: Magic Missile
   level: 1
   school: Evocation
@@ -235,7 +235,7 @@ spells_known:
     them to hit one creature or several.
   material_components: null
   prepared: true
-- id: 3uCuPqRc
+- id: DQXz7Mku
   name: Shield
   level: 1
   school: Abjuration
@@ -251,7 +251,7 @@ spells_known:
     attack, and you take no damage from Magic Missile.
   material_components: null
   prepared: true
-- id: HJMNktkQ
+- id: Zt6PwUPo
   name: Sleep
   level: 1
   school: Enchantment
@@ -273,7 +273,7 @@ spells_known:
     condition automatically succeed on saves against this spell.'
   material_components: a pinch of sand or rose petals
   prepared: true
-- id: h2HQ3Xs6
+- id: A34bZPhZ
   name: Feather Fall
   level: 1
   school: Transmutation
@@ -290,7 +290,7 @@ spells_known:
     spell ends for that creature.
   material_components: a small feather or piece of down
   prepared: true
-- id: B52Mfhek
+- id: 8CoA5tFT
   name: Find Familiar
   level: 1
   school: Conjuration
@@ -338,7 +338,7 @@ spells_known:
 # Equipment
 equipment:
   weapon_main:
-    id: Yc3SF7kje
+    id: 5kYSVKvTe
     name: Dagger
     description: null
     quantity: 1
@@ -358,7 +358,7 @@ equipment:
   armor: null
   shield: null
 inventory:
-- id: Yc3SF7kj
+- id: 5kYSVKvT
   name: Dagger
   description: null
   quantity: 1
@@ -374,7 +374,7 @@ inventory:
     range:
       normal: 5
     category: Simple Melee
-- id: um6vyRcr
+- id: Xuby5Njo
   name: Quarterstaff
   description: null
   quantity: 2
@@ -388,7 +388,7 @@ inventory:
     range:
       normal: 5
     category: Simple Melee
-- id: m2wudyoC
+- id: JiYNkV67
   name: Robe
   description: null
   quantity: 2
@@ -396,7 +396,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: t4Q6KuXM
+- id: 9DNZ8y8Z
   name: Spellbook
   description: null
   quantity: 1
@@ -404,7 +404,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: dsJNFnQp
+- id: pqfoCRBv
   name: Scholar's Pack
   description: null
   quantity: 1
@@ -412,7 +412,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: kLEnndNB
+- id: 6sqFdDgq
   name: Calligrapher's Supplies
   description: null
   quantity: 1
@@ -420,7 +420,7 @@ inventory:
   value: null
   item_type: tool
   properties: {}
-- id: 3mFe7FZs
+- id: fe3SkAdi
   name: Book
   description: null
   quantity: 1
@@ -428,7 +428,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: zquDAiN2
+- id: HGUuMUZU
   name: Parchment
   description: null
   quantity: 8
@@ -436,7 +436,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: zRucTY7b
+- id: hpsTgUn6
   name: Gold Pieces
   description: null
   quantity: 13

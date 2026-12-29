@@ -10,7 +10,7 @@ Last winter harbourmaster **Edda Roake** lost her son Wil to the water. Somethin
 
 They don't drown. They lie asleep in the **Salt Room**, the cave under the salt works. On the spring tide, **day 3 at 22:00**, she takes them out past the bar for good. Wil isn't there. He drowned; she lied.
 
-**Taken so far:** Orla Hale, Finch Tarrow, Father Aldous Marsh, Lis Verrin, Posy Underbough. **Tonight:** Jory Sallow. **The seventh name is Roake**, hidden under barnacles. Edda hasn't seen it.
+**Taken so far:** Orla Hale (she), Finch Tarrow (he), Father Aldous Marsh (he), Lis Verrin (she), Posy Underbough (she). **Tonight:** Jory Sallow. **The seventh name is Roake**, hidden under barnacles. Edda hasn't seen it.
 
 ## 2. Opening scene, day 1, 22:00
 
