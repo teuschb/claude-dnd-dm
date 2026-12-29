@@ -33,9 +33,11 @@ It equips them, sets HP and AC, and ends with `STILL OPEN: ...` for anything und
 
 ## The secret plan
 
-This takes the `worldkeeper` agent two or three minutes, so first give the player something to read: who their character is in three lines, and that their story is being written. Then hand the agent everything it needs in the prompt, so it doesn't go looking: "write the plan", the two paths `play.py files` printed, tone and limits, number of players, and each character's name, class, level and what they'd risk their neck for.
+The `worldkeeper` agent writes it, out of the player's sight, in two halves so that play starts soon. With no plan, play drifts into wandering around asking questions, so don't skip either.
 
-It fills `CAMPAIGN_ARC.md` and puts the villains' schedule, the stakes and the opening scene into the ledger, without showing the player. Don't start session 1 without it: with no plan, play drifts into wandering around asking questions.
+1. Give the player something to read: who their character is in three lines, and that their story is being written.
+2. **Open:** hand the agent everything it needs in the prompt, so it doesn't go looking: "open the plan", the two paths `play.py files` printed, tone and limits, number of players, and each character's name, class, level and what they'd risk their neck for. Wait for it (`run_in_background: false`).
+3. **Finish:** start it again with "finish the plan", the same paths, and `run_in_background: true`. Don't wait and don't mention it: read `CAMPAIGN_ARC.md` sections 1 and 4 and the opening, and play the scene. When it reports back, say nothing to the player; read the rest of the file before the next exchange.
 
 Then `dnd-dm:play`, section 3.
 

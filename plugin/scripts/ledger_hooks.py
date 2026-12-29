@@ -39,6 +39,7 @@ PAREN_RE = re.compile(_LABEL + r"[^()\n=\d]{0,30}\**(\d{1,2})\**\s*\((\d{1,2})" 
 TOTAL_RE = re.compile(r"(?<!passive )" + _LABEL + r"(?:\s+(?:check|save|roll))?\**\s*:\s*\**(\d{1,2})\b(?!\s*(?:[+\u2212/-]\s*\d|\(|ft|feet|gp|d\d|hp|\d))", re.I)
 NATURAL_RE = re.compile(r"\b(?:natural|nat)\s+(20|twenty|1|one)\b", re.I)
 HURT_RE = re.compile(r"\b(?:takes?|loses?|suffers?)\s+\**\d+|\bHP\b[^\n.]{0,12}\d+\s*(?:/|of|\u2192|->)|\b(?:drops?|falls?|down) to 0\b", re.I)
+UNTOLD_WORDS = 12  # a reply shorter than this, after the world moved, means the scene was never told
 ASK_TOOLS = {"party_resolve_action", "party_push"}
 PARTY_IDLE = 30 * 60  # seconds without a post or a watcher before a party campaign counts as solo again
 HP_TOOLS = {"update_character", "bulk_update_characters", "combat_action", "apply_effect", "next_turn", "end_combat"}
@@ -140,6 +141,12 @@ def dice_problems(text: str, rolls: Rolls | None) -> list[str]:
 
 # -------------------------------------------------------------------- modes
 
+def world_mark(led: dict) -> str:
+    """Changes when something happened in the story: time, place, a fact, a move forward."""
+    return json.dumps([led.get("now"), (led.get("scene") or {}).get("place"), len(led.get("facts") or []),
+                       (led.get("meter") or {}).get("moved")], default=str)
+
+
 def prompt(payload: dict) -> int:
     camp = session_campaign(payload)
     text = payload.get("prompt") or ""
@@ -151,6 +158,7 @@ def prompt(payload: dict) -> int:
         core.exchange(led, pcs[0] if len(pcs) == 1 else next((p for p in pcs if core.mentions(p, set(core.words(text)))), None))
         out = core.brief(led, camp, text)
         led["lint"] = []
+        led["mark"] = world_mark(led)
         core.save(camp, led)
     print("TABLE LEDGER (for the DM only; never quote or mention it. If the message below is table talk, just answer it.)\n" + out)
     return 0
@@ -261,6 +269,13 @@ def stop(payload: dict) -> int:
     text = payload.get("last_assistant_message") or ""
     if not camp or not core.exists(camp) or is_party(camp) or not text:
         return 0
+    if len(text.split()) < UNTOLD_WORDS and not payload.get("stop_hook_active"):
+        led = core.load(camp)
+        if led.get("mark") and led["mark"] != world_mark(led):
+            print(json.dumps({"decision": "block", "reason":
+                              "The ledger moved on this turn, but all the player can see is: \"" + text.strip() + "\". Your thinking and the "
+                              "ledger are invisible to them. Write the scene now: what happened, who is there, what they see. Don't mention this check."}))
+            return 0
     slips = dice_problems(text, rolled(payload))
     if narration.DC_RE.search(text):
         slips.append("a DC was shown; players never see DCs")

@@ -10,6 +10,8 @@ Existing campaigns load and play as before.
 - **The ledger**, an MCP server and hooks. It keeps the clock, positions (with distances worked out), promises and deadlines, villains' schedules, agreed flavour, who knows what, and reactions waiting for an answer. Claude gets a brief from it before every answer.
 - **The `worldkeeper` agent** writes the secret plan and moves the world between sessions, out of the player's sight.
 - **Dice check:** a message showing a roll that was never made is blocked.
+- **Untold scenes:** if time or the story moved and the reply says next to nothing, Claude is sent back to tell it.
+- A new custom campaign opens in about a minute; the rest of the plan is written while you play the first scene.
 - `watch_party.py` waits for posts; players see "DM is listening" while it runs.
 - Session start lists your campaigns.
 

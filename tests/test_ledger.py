@@ -262,6 +262,21 @@ class Wired(unittest.TestCase):
         ok = self.hook("ledger_hooks.py", "held", tool_name=DM20 + "update_character", tool_input={"name_or_id": self.pc(), "notes": "x"})
         self.assertEqual(ok.returncode, 0)
 
+    def test_a_scene_the_player_never_saw_is_asked_for(self):
+        self.load()
+        led = core.load(self.camp)
+        core.update(led, {"scene": {"place": "The square"}}, self.camp)
+        core.save(self.camp, led)
+        self.hook("ledger_hooks.py", "prompt", prompt="I step out")
+        self.assertEqual(self.hook("ledger_hooks.py", "stop", last_assistant_message="Your move.").stdout, "")  # nothing happened
+        led = core.load(self.camp)
+        core.update(led, {"advance": "5m", "facts": [{"about": ["Edda"], "text": "Edda offered a seat on the cart"}]}, self.camp)
+        core.save(self.camp, led)
+        out = json.loads(self.hook("ledger_hooks.py", "stop", last_assistant_message="Your move.").stdout)
+        self.assertEqual(out["decision"], "block")
+        self.assertEqual(self.hook("ledger_hooks.py", "stop", last_assistant_message="Your move.", stop_hook_active=True).stdout, "")
+        self.assertEqual(self.hook("ledger_hooks.py", "stop", last_assistant_message="Edda stands over you with a lantern. " * 3).stdout, "")
+
     def test_campaign_is_filled_in(self):
         self.assertEqual(self.hook("ledger_hooks.py", "campaign", tool_input={"advance": "1h"}).returncode, 2)
         self.load()

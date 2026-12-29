@@ -19,6 +19,8 @@ If the session-start context listed campaigns, you know already. Otherwise:
 - **Several:** ask which, most recent first.
 - **None:** go to 2.
 
+**No `dm20-protocol` or `d20-mcp` tools?** The very first start builds them and can outlast Claude Code's wait. Run `"${CLAUDE_PLUGIN_ROOT}/bin/dm20" --prewarm` (a minute or so; it says if `uv` is missing), then ask the player to type `/mcp` and choose Reconnect for the server. Don't run a game without them: no invented dice, no sheet kept in your head.
+
 ## 2. First game
 
 Ask one question with these choices (skip whatever the player has already told you):
