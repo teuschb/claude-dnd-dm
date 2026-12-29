@@ -244,7 +244,8 @@ def pop(payload: dict) -> int:
         if earlier:
             out += ("\nCROSSED POSTS: this is " + core.short(who or "the same player") + "'s newest; you haven't answered \"" +
                     "\", \"".join(str(r.get("text", ""))[:160] for r in earlier[-3:]) + "\". Give one answer to where they've got to now; "
-                    "where the posts differ, the newest wins. Resolve the older ones blank.")
+                    "where the posts differ, the newest wins. If an older one asked something or was a whisper, answer that part (privately, for a "
+                    "whisper). Then resolve the older ones blank.")
         led["lint"] = []
         core.save(camp, led)
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse",
