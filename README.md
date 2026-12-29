@@ -82,7 +82,9 @@ Three servers do the bookkeeping: **[dm20-protocol](https://github.com/teuschb/d
 | Session start | lists your campaigns and the few rules that always hold |
 | Before each answer | hands Claude the brief: what is owed now, where everyone is, what is on file about who's here |
 | Before a message to players | blocks it if it shows a roll that wasn't made, a DC, an internal id or a word your table banned; if a fight message leaves out positions; or if it doesn't open with what the player did |
+| Before answering a player's post | holds it if that player has posted again meanwhile, so nobody is made to do what they'd already changed their mind about |
 | Before damage or a turn change | blocks it while a player still owes an answer about a reaction |
+| When an answer ends | sends Claude back if the story moved but the scene was never told |
 | Before changing a campaign | blocks it until this session has loaded one, so two sessions can't mix up games |
 | Before `git push` | asks first if campaign data would become public |
 
