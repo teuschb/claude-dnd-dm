@@ -18,8 +18,8 @@ One message, or one set of choices, and accept "surprise me" for any of it:
 ## 2. Set it up
 
 1. If the project isn't opted in (no D&D context at session start): `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/dnd_setup.py" optin [--data-dir <dir>]`. The game server notices by itself.
-2. `create_campaign(name, description, rules_version="2024")`. The SRD 2024 rules and corrections load with it. Check that `<data dir>/campaigns/<name>/` now exists; if it doesn't, the server is an older one: have the user run `/mcp`, reconnect `dm20-protocol`, and create it again.
-3. Copy `ENCOUNTER_LOG.md`, `PLAYER_FEEDBACK.md`, `CAMPAIGN_ARC.md` and `setting.md` from `${CLAUDE_PLUGIN_ROOT}/templates/`, plus `solo-campaign/CLAUDE.md` or everything in `party-campaign/`, into the campaign folder in one command. Fill `setting.md`: tone, what to keep out, each character's hook.
+2. `create_campaign(name, description, rules_version="2024")` and `create_character` for each character (below). The SRD 2024 rules and corrections load with the campaign.
+3. `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/play.py" files "<name>"` (`--party` for a group) adds the plan, setting and table files. Then write `setting.md`: tone, what to keep out, each character's hook. Half a page.
 
 ## Characters
 
@@ -33,7 +33,9 @@ It equips them, sets HP and AC, and ends with `STILL OPEN: ...` for anything und
 
 ## The secret plan
 
-Have the `worldkeeper` agent write it ("write the plan" with the campaign folder, the setting, the characters and their stakes). It fills `CAMPAIGN_ARC.md` and puts the villains' schedule, the stakes and the opening scene into the ledger, without showing the player. Don't start session 1 without it: with no plan, play drifts into wandering around asking questions.
+This takes the `worldkeeper` agent two or three minutes, so first give the player something to read: who their character is in three lines, and that their story is being written. Then hand the agent everything it needs in the prompt, so it doesn't go looking: "write the plan", the two paths `play.py files` printed, tone and limits, number of players, and each character's name, class, level and what they'd risk their neck for.
+
+It fills `CAMPAIGN_ARC.md` and puts the villains' schedule, the stakes and the opening scene into the ledger, without showing the player. Don't start session 1 without it: with no plan, play drifts into wandering around asking questions.
 
 Then `dnd-dm:play`, section 3.
 

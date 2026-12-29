@@ -3,8 +3,9 @@
 
     python3 play.py status
     python3 play.py starter --pc Brannoch [--pc "Teasel=Sam"] [--pc none] [--data-dir dnd]
+    python3 play.py files "<campaign>" [--party]
 
-`starter` opts the project in if needed and copies adventures/the-third-bell into the data
+`files` puts the template files into a campaign made with create_campaign. `starter` opts the project in if needed and copies adventures/the-third-bell into the data
 dir, keeping only the chosen characters. It never overwrites a campaign. Its output is safe
 for players to see: no plot.
 """
@@ -99,13 +100,39 @@ def pick(asked: list[str], names: list[str]) -> dict[str, str | None]:
         if who.lower() in ("none", "own", ""):
             continue
         hits = [n for n in names if who.lower() == n.lower()] or \
-               [n for n in names if any(w.startswith(who.lower()) for w in n.lower().split())]
+               [n for n in names if n.lower().startswith(who.lower()) or any(w.startswith(who.lower()) for w in n.lower().split())]
         if len(hits) != 1:
             raise SystemExit(f"No ready-made character called {who!r}. Choose from: {', '.join(names)}, or none.")
         if hits[0] in out:
             raise SystemExit(f"{hits[0]} was picked twice.")
         out[hits[0]] = player.strip() or None
     return out
+
+
+def copy_templates(folder: Path, name: str, party: bool, table: str = "") -> list[str]:
+    """The files a campaign needs beside dm20's own. Never replaces one that is there."""
+    made = []
+    for src in [*(TEMPLATES / n for n in ("CAMPAIGN_ARC.md", "setting.md", "ENCOUNTER_LOG.md", "PLAYER_FEEDBACK.md")),
+                *sorted((TEMPLATES / ("party-campaign" if party else "solo-campaign")).iterdir())]:
+        if (folder / src.name).exists():
+            continue
+        text = src.read_text(encoding="utf-8").replace("<Campaign Name>", name).replace("<campaign name>", name)
+        text = text.replace("<player: character, pronouns, anything to know>", table or "<player: character, pronouns, anything to know>")
+        (folder / src.name).write_text(text, encoding="utf-8")
+        made.append(src.name)
+    return made
+
+
+def files(name: str, party: bool) -> int:
+    data = dnd_paths.data_dir(dnd_paths.project_root())
+    folder = next((c["folder"] for c in campaigns(data) if name.lower() in (c["name"].lower(), c["folder"].name.lower())), None)
+    if folder is None:
+        print(f"No campaign called {name!r} in {data / 'campaigns'}: create_campaign first. If you just did, the game server is "
+              "writing somewhere else: have the user run /mcp and reconnect dm20-protocol, then create it again.")
+        return 1
+    print(f"Added to {folder}: {', '.join(copy_templates(folder, name, party)) or 'nothing, all there already'}")
+    print(f"Tell the worldkeeper agent: campaign folder {folder}; monster statistics {dnd_paths.PLUGIN_ROOT / 'reference' / 'SRD_2024_MONSTERS.md'}")
+    return 0
 
 
 def starter(asked: list[str], data_dir: str | None) -> int:
@@ -126,13 +153,7 @@ def starter(asked: list[str], data_dir: str | None) -> int:
     shutil.copytree(ADVENTURE / "campaign", building)
     for name in ("CAMPAIGN_ARC.md", "setting.md"):
         shutil.copyfile(ADVENTURE / name, building / name)
-    party = len(asked) > 1
-    for src in [TEMPLATES / "ENCOUNTER_LOG.md", TEMPLATES / "PLAYER_FEEDBACK.md",
-                *sorted((TEMPLATES / ("party-campaign" if party else "solo-campaign")).iterdir())]:
-        text = src.read_text(encoding="utf-8").replace("<Campaign Name>", meta["name"]).replace("<campaign name>", meta["name"])
-        table = "; ".join(f"{p or 'player'}: {n}" for n, p in chosen.items())
-        text = text.replace("<player: character, pronouns, anything to know>", table or "to be made")
-        (building / src.name).write_text(text, encoding="utf-8")
+    copy_templates(building, meta["name"], len(asked) > 1, "; ".join(f"{p or 'player'}: {n}" for n, p in chosen.items()))
 
     chars = json.loads((building / "characters.json").read_text(encoding="utf-8"))
     for name in list(chars):
@@ -166,7 +187,12 @@ def main() -> int:
     s = sub.add_parser("starter")
     s.add_argument("--pc", action="append", default=[], help='a ready-made character, "Name" or "Name=player"; none = made by the player')
     s.add_argument("--data-dir")
+    f = sub.add_parser("files")
+    f.add_argument("campaign")
+    f.add_argument("--party", action="store_true")
     a = ap.parse_args()
+    if a.cmd == "files":
+        return files(a.campaign, a.party)
     return status() if a.cmd == "status" else starter(a.pc or ["none"], a.data_dir)
 
 

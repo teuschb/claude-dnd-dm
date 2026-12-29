@@ -24,7 +24,7 @@ The server runs inside this Claude Code session. When the session ends the page 
 
 1. `party_pop_action` until the queue is empty, reading everything before answering anything. Posts from different players about the same moment get one answer.
 2. Resolve as in `dnd-dm:dm`, with one `ledger_update` for the pass. It also drives the players' map and journal, so keep `at` and `xy` current, and refresh `recap` when a chapter turns.
-3. Send with `party_resolve_action`. For posts folded into another answer, resolve them with a blank narrative.
+3. Send with `party_resolve_action`. When one answer covers several posts, send it on the first, and only once that has gone through resolve the others with a blank narrative.
 4. Re-arm the watcher. Give the owner one line about what happened, without spoilers if they're also playing.
 
 Act without asking for approval: people are waiting. Bring the owner only a real fork: a rule they reserved, something destructive, a player asking for them.

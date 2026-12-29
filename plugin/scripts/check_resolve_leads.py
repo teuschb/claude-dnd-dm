@@ -63,6 +63,19 @@ def find_action(action_id: str):
     return None, None
 
 
+def others_waiting(campaign_dir: Path, action: dict) -> list[str]:
+    """Players whose public posts are read but unanswered: one message may answer them together."""
+    latest: dict[str, dict] = {}
+    for line in (campaign_dir / "party" / "actions.jsonl").read_text(encoding="utf-8").splitlines():
+        try:
+            rec = json.loads(line)
+            latest[rec["id"]] = {**latest.get(rec["id"], {}), **rec}
+        except (ValueError, KeyError, TypeError):
+            continue
+    return [r.get("player_id", "") for r in latest.values()
+            if r.get("status") == "processing" and not r.get("private") and r.get("player_id") != action.get("player_id")]
+
+
 def character_aliases(campaign_dir: Path, player_id: str) -> list[str]:
     chars = json.loads((campaign_dir / "characters.json").read_text(encoding="utf-8"))
     extra_file = campaign_dir / "lead_aliases.json"
@@ -117,6 +130,9 @@ def check(tool_input: dict) -> str | None:
     if any(w in ("we", "let", "lets", "our", "us") for w in action_words):
         # a whole-party declaration ("let's continue", "we set camp"): any PC or the group may lead
         aliases = sorted(set(aliases) | PARTY_WORDS | set(all_pc_aliases(campaign_dir)))
+    others = others_waiting(campaign_dir, action)
+    if others and any(a in words(narrative) for a in aliases):
+        aliases = sorted(set(aliases) | {a for pid in others for a in character_aliases(campaign_dir, pid)})
     if aliases and not any(a in opening for a in aliases):
         problems.append(
             f"the narrative doesn't name the acting character ({' / '.join(aliases)}) "
@@ -133,7 +149,7 @@ def check(tool_input: dict) -> str | None:
 
     if problems:
         return (
-            "Blocked by the 'lead with the player's action' rule (DM_LOOP.md): "
+            "Blocked by the 'lead with the player's action' rule: "
             + "; and ".join(problems)
             + ". Rewrite the narrative and resend. (Other players never see this player's post.) "
             "If this is a deliberate exception, put '[lead-exempt: <reason>]' in dm_notes."

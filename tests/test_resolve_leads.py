@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import shutil
+import json
 import unittest
 
 from helpers import PREFIXES, FixtureProject, tool_payload
@@ -70,6 +71,20 @@ class ResolveLeads(unittest.TestCase):
         self.assertBlocked(self.run_check("act_4", "Gulls wheel over the shore."))
 
     # -- dialogue -------------------------------------------------------------------
+    def test_one_answer_to_several_waiting_posts_may_open_with_any_of_them(self) -> None:
+        other = next(c for c in self.fx.characters().values() if c["name"] != "Mira Ashdown")
+        first = other["name"].split()[0]
+        text = f"{first} kicks the door in. Mira waves at the cat."
+        self.assertBlocked(self.run_check("act_1", f"{first} kicks the door in. " + "The hinges scream. " * 30 + "Mira waves at the cat."),
+                           "doesn't name the acting character")
+        self.fx.add_action("act_9", other["id"], "I kick the door in.")
+        log = self.fx.campaign / "party" / "actions.jsonl"
+        log.write_text(log.read_text(encoding="utf-8") + json.dumps({"id": "act_9", "player_id": other["id"], "status": "processing"}) + "\n",
+                       encoding="utf-8")
+        self.assertAllowed(self.run_check("act_1", f"{first} kicks the door in. " + "The hinges scream. " * 30 + "Mira waves at the cat."))
+        self.assertAllowed(self.run_check("act_1", text))
+        self.assertBlocked(self.run_check("act_1", f"{first} kicks the door in."), "doesn't name the acting character")
+
     def test_dropped_quote_blocks(self) -> None:
         self.assertBlocked(self.run_check("act_2", "Mira greets the cat. It yawns."), "the player wrote dialogue")
 

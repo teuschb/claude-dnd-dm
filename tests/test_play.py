@@ -81,6 +81,23 @@ class Starter(Base):
             self.assertIn(name, skill)
 
 
+class Files(Base):
+    def test_adds_what_is_missing_and_keeps_the_rest(self):
+        self.starter("brannoch")
+        (self.camp / "PLAYER_FEEDBACK.md").unlink()
+        (self.camp / "setting.md").write_text("mine", encoding="utf-8")
+        r = self.run_script("play.py", "files", "the third bell", "--party")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("PLAYER_FEEDBACK.md", r.stdout)
+        self.assertIn("DM_LOOP.md", r.stdout)
+        self.assertEqual((self.camp / "setting.md").read_text(encoding="utf-8"), "mine")
+
+    def test_unknown_campaign(self):
+        r = self.run_script("play.py", "files", "Nope")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("create_campaign first", r.stdout)
+
+
 class Status(Base):
     def test_not_opted_in(self):
         self.assertIn("No D&D here yet", self.run_script("play.py", "status").stdout)
