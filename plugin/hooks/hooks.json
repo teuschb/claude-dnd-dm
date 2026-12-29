@@ -64,7 +64,7 @@
         ]
       },
       {
-        "matcher": "mcp__plugin_dnd-dm_dm20-protocol__(update_character|bulk_update_characters|combat_action|apply_effect|next_turn|end_combat)|mcp__dm20-protocol__(update_character|bulk_update_characters|combat_action|apply_effect|next_turn|end_combat)",
+        "matcher": "mcp__plugin_dnd-dm_dm20-protocol__(update_character|bulk_update_characters|combat_action|apply_effect|next_turn|end_combat|party_resolve_action|party_push)|mcp__dm20-protocol__(update_character|bulk_update_characters|combat_action|apply_effect|next_turn|end_combat|party_resolve_action|party_push)",
         "hooks": [
           {
             "type": "command",

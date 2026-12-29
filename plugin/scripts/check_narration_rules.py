@@ -35,8 +35,8 @@ import dnd_paths  # noqa: E402
 CAMPAIGNS = dnd_paths.data_dir() / "campaigns"  # re-resolved from the payload cwd in main()
 
 ID_RE = re.compile(r"\b(act|res)_\d+\b")
-BEAT_RE = re.compile(r"\b(a|the|this|that|next|last|one|each|every|same|single)\s+beat\b", re.I)
-DC_RE = re.compile(r"\bDC\s*\d+\b")
+BEAT_RE = re.compile(r"\b(?:an?|the|this|that|next|last|one|each|every|same|single)\s+beat\b(?!\s+(?:of\s+(?:the|its|his|her|their|a|an|my|your)\b|cop|patrol))", re.I)
+DC_RE = re.compile(r"\bDC\s*(?:of|is|was|:|=)?\s*\d+\b|\bdifficulty class\b", re.I)
 POSITIONS_RE = re.compile(r"where everyone is", re.I)
 ROLL_RE = re.compile(r"\bhit for\b|\b(attack|save|check)\b[^():\n]{0,25}:\s*\d+\s*[+-]", re.I)
 REACTIONS_RE = re.compile(r"\breactions?\s*:", re.I)

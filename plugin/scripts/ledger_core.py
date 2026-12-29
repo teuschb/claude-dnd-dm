@@ -70,15 +70,23 @@ def parse_clock(text: str) -> int:
     raise LedgerError(f"can't read '{text}' as a time of day; use 18:30, 6pm, dawn, noon, dusk or midnight")
 
 
+SPANS = {"half an hour": 30, "short rest": 60, "a short rest": 60, "long rest": 8 * 60, "a long rest": 8 * 60, "overnight": 8 * 60,
+         "all night": 8 * 60, "the night": 8 * 60, "all day": 12 * 60, "a few minutes": 5, "a couple of hours": 2 * 60}
+_SPAN_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(weeks?|w|days?|d|hours?|hrs?|h|minutes?|mins?|m|rounds?|seconds?|secs?|s)(?![a-z])")
+
+
 def parse_span(text: str) -> int:
     """'2h', '45m', '1d 6h', 'round' -> minutes (a round counts as zero)."""
     t = str(text).strip().lower().lstrip("+").strip()
-    if t in ("round", "1 round", "a round", "0"):
+    if t in ("round", "1 round", "a round", "0", "a moment"):
         return 0
+    if t in SPANS:
+        return SPANS[t]
+    t = re.sub(r"\b(?:an?|one)\s+(?=day|hour|minute|week)", "1 ", re.sub(r"\bhalf an? hour\b", "30m", t))
     total, rest = 0.0, t
-    for num, unit in re.findall(r"(\d+(?:\.\d+)?)\s*(d|h|m)[a-z]*", t):
-        total += float(num) * {"d": DAY, "h": 60, "m": 1}[unit]
-    rest = re.sub(r"(\d+(?:\.\d+)?)\s*(days?|d|hours?|hrs?|h|minutes?|mins?|m)\b|,|\band\b", "", t).strip()
+    for num, unit in _SPAN_RE.findall(t):
+        total += float(num) * {"w": 7 * DAY, "d": DAY, "h": 60, "m": 1, "r": 0.1, "s": 0}[unit[0]]
+    rest = re.sub(r",|\band\b", "", _SPAN_RE.sub("", t)).strip()
     if rest or (total == 0 and not re.match(r"0", t)):
         raise LedgerError(f"can't read '{text}' as a length of time; use e.g. 20m, 2h, 1d 6h")
     return int(round(total))
@@ -102,7 +110,10 @@ def parse_when(value, now: int) -> int | None:
     m = re.fullmatch(r"(tomorrow|tonight|today)[,\s]*(?:at\s+)?(.*)", t)
     if m:
         base = now // DAY + (1 if m.group(1) == "tomorrow" else 0)
-        return base * DAY + parse_clock(m.group(2) or ("night" if m.group(1) == "tonight" else "morning"))
+        at = base * DAY + parse_clock(m.group(2) or ("night" if m.group(1) == "tonight" else "morning" if m.group(1) == "tomorrow" else "dusk"))
+        if m.group(1) == "tonight" and at <= now:  # it is already late: before midnight, or the small hours
+            at = at + DAY if m.group(2) else (now // DAY + 1) * DAY
+        return at
     at = now // DAY * DAY + parse_clock(re.sub(r"^(next|at)\s+", "", t))
     return at if at > now else at + DAY
 
@@ -232,8 +243,12 @@ def mentions(name: str, text_words: set[str]) -> bool:
     return bool(name_keys(name) & text_words)
 
 
-def match_name(name: str, known) -> str:
-    """The already-known spelling of a name ('Teo' -> 'Teodric \"Teo\" Vane'), else the name as given."""
+def match_name(name: str, known, first=()) -> str:
+    """The already-known spelling of a name ('Teo' -> 'Teodric \"Teo\" Vane'), else the name as given.
+
+    With ``first`` (who is on stage, the player characters), a name that fits several people is an
+    error unless exactly one of those is meant; without it, it is left as written.
+    """
     known = list(known)
     low = str(name).strip().lower()
     for k in known:
@@ -241,6 +256,11 @@ def match_name(name: str, known) -> str:
             return k
     ws = set(words(name))
     hits = [k for k in known if ws and ws <= set(words(k))]
+    if len(hits) > 1 and first:
+        near = [k for k in hits if k in first]
+        if len(near) > 1:
+            raise LedgerError(f"'{name}' could be {' or '.join(near)}; use the full name")
+        hits = near
     return hits[0] if len(hits) == 1 else str(name).strip()
 
 
@@ -252,7 +272,7 @@ def dist(a, b) -> int:
 
 
 def distances(led: dict) -> list[str]:
-    placed = {n: w for n, w in led["who"].items() if w.get("xy")}
+    placed = {n: w for n, w in led["who"].items() if w.get("xy") and not elsewhere(led, w)}
     out = []
     for n, w in placed.items():
         if w.get("side") != "pc":
@@ -280,7 +300,7 @@ def ascii_map(led: dict) -> str:
             legend.append(f"{ch} {f['name']}")
     used = set("".join(marks.values()) + ".")
     for name, who in led["who"].items():
-        if not who.get("xy"):
+        if not who.get("xy") or elsewhere(led, who):
             continue
         letters = [c for c in call(led, name).upper() if c.isalnum()] + list("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
         ch = next(c for c in letters if c not in used)
@@ -306,8 +326,24 @@ def short(name: str) -> str:
 
 
 def call(led: dict, name: str) -> str:
-    """short() for people; a foe keeps its whole name ('Drowned Hand', 'Roped sailor')."""
-    return name if (led["who"].get(name) or {}).get("side") == "foe" else short(name)
+    """short() for people; a foe, or one of two who share a first name, keeps the whole name."""
+    if (led["who"].get(name) or {}).get("side") == "foe":
+        return name
+    nick = short(name)
+    return name if any(o != name and short(o) == nick for o in led["who"]) else nick
+
+
+def same_place(a: str, b: str) -> bool:
+    """'Tower' and 'the tower' are one place; rewording isn't travel."""
+    def key(t):
+        return [w for w in words(t) if w not in ("the", "a", "an")]
+    return key(a) == key(b)
+
+
+def elsewhere(led: dict, w: dict) -> str:
+    """Where someone is when they aren't in the scene with the rest ('' when they are)."""
+    place = w.get("place") or ""
+    return "" if not place or same_place(place, led["scene"].get("place", "")) else place
 
 
 # -------------------------------------------------------------------- update
@@ -332,6 +368,44 @@ def _asdict(value, field: str) -> dict:
     if not isinstance(value, dict):
         raise LedgerError(f"{field}: expected an object, got {type(value).__name__}")
     return value
+
+
+def _flag(value, field: str) -> bool:
+    """A yes/no from the DM. 'false' as text means false; anything unclear is an error, never a guess."""
+    if isinstance(value, bool):
+        return value
+    text = str(value).strip().lower()
+    if text in ("true", "yes", "1"):
+        return True
+    if text in ("false", "no", "0", "", "none"):
+        return False
+    raise LedgerError(f"{field} must be true or false, not '{value}'")
+
+
+FIELDS = {
+    "scene": ("place", "question", "exits", "new"), "who": ("name", "at", "xy", "side", "doing", "hidden", "place"),
+    "threads": ("kind", "text", "dm", "due", "when", "public", "id", "who"), "done": ("id", "how"),
+    "pressures": ("name", "steps", "every", "first"), "facts": ("about", "text", "kind", "public"),
+    "hold": ("pc", "reaction", "trigger", "pending"), "release": ("id", "used", "answer"),
+}
+ALIASES = {
+    "who": {"position": "at", "where": "at", "square": "xy", "location": "place", "activity": "doing"},
+    "threads": {"type": "kind", "deadline": "due", "description": "text", "secret": "dm", "event": "when"},
+    "facts": {"type": "kind", "fact": "text", "who": "about", "names": "about"}, "done": {"outcome": "how"},
+    "pressures": {"interval": "every", "start": "first"}, "hold": {"who": "pc", "name": "pc"}, "scene": {"location": "place", "name": "place"},
+}
+
+
+def _entry(value, field: str, notes: list[str]) -> dict:
+    """One nested object: near-miss field names are put right, unknown ones are reported, nothing vanishes."""
+    out = {}
+    for key, v in _asdict(value, field).items():
+        name = key if key in FIELDS[field] else ALIASES.get(field, {}).get(key, "")
+        if not name:
+            notes.append(f"CHECK: {field} has no '{key}', so that part wasn't saved. Fields: {', '.join(FIELDS[field])}.")
+        elif name == key or name not in value:
+            out[name] = v
+    return out
 
 
 def _new_id(led: dict, prefix: str) -> str:
@@ -374,11 +448,27 @@ def update(led: dict, args: dict, campaign: Path | None = None) -> list[str]:
     chars = characters(campaign) if campaign else {}
     known = list(led["who"]) + list(chars) + (list(npcs(campaign)) if campaign else [])
     known = list(dict.fromkeys(known))
+    stage = set(led["who"]) | set(chars)
     meter = led["meter"]
+    before = json.dumps(led, sort_keys=True, default=str)
+    failed: list[str] = []
+
+    def each(field: str, one) -> None:
+        nonlocal meter
+        """Every entry stands alone: a bad one is reported and the rest are kept."""
+        for item in _aslist(args.get(field), field):
+            held = json.dumps(led, default=str)
+            try:
+                one(item)
+            except LedgerError as exc:
+                led.clear()
+                led.update(json.loads(held))
+                meter = led["meter"]
+                failed.append(str(exc))
 
     if args.get("set_time"):
         old = led["now"]
-        led["now"] = parse_when(args["set_time"], led["now"]) or led["now"]
+        led["now"] = parse_when(args["set_time"], led["now"])
         if led["now"] != old:
             for p in led["pressures"]:   # setting the clock isn't time passing: shift schedules along
                 if p.get("next") is not None:
@@ -394,16 +484,33 @@ def update(led: dict, args: dict, campaign: Path | None = None) -> list[str]:
 
     if args.get("scene"):
         s = args["scene"]
-        s = _asdict(s, "scene") if not isinstance(s, str) or s.lstrip().startswith("{") else {"place": s}
-        moved_place = s.get("place") and s["place"] != led["scene"].get("place")
-        if moved_place or s.get("new"):
+        s = _entry(s, "scene", notes) if not isinstance(s, str) or s.lstrip().startswith("{") else {"place": s}
+        fresh = _flag(s.get("new", False), "scene.new")
+        moved_place = bool(s.get("place")) and not same_place(s["place"], led["scene"].get("place", ""))
+        was = led["scene"].get("place", "")
+        reworded = moved_place and mentions(was, set(words(s["place"])))   # 'Tower' -> 'Tower, top floor'
+        if reworded and not fresh and led["map"] and any(w.get("side") == "foe" for w in led["who"].values()):
+            notes.append(f"CHECK: foes are still on the map at {was}, so everyone was kept where they "
+                         "are and only the name changed. If the characters really left, send the scene again with new: true.")
+            moved_place = False
+        if s.get("place") and not moved_place:
+            led["scene"]["place"] = str(s["place"])
+        if moved_place or fresh:
+            apart = {n for n, w in led["who"].items() if w.get("side") == "pc" and (elsewhere(led, w) or w.get("hidden"))}
             led["scene"] = {"place": s.get("place") or led["scene"]["place"], "question": "", "exits": [],
                             "began": meter["exchange"]}
             pcs = {n: w for n, w in led["who"].items() if w.get("side") == "pc"}
+            still = [n for n in apart if elsewhere(led, pcs[n])]
             dropped = [n for n in led["who"] if n not in pcs]
-            for w in pcs.values():          # new place: old squares and old spots mean nothing
+            for n, w in pcs.items():        # new place: old squares and old spots mean nothing
+                if n in still:
+                    continue
                 w.pop("xy", None)
+                w.pop("place", None)
                 w["at"] = ""
+            if len(pcs) > 1 and apart and moved_place:
+                notes.append("CHECK: the scene moves everyone who has no place of their own. If only "
+                             + ", ".join(short(n) for n in sorted(apart)) + " went there, set the scene back and give them who.place instead.")
             led["who"], led["map"] = pcs, None
             if dropped and moved_place:
                 notes.append("New scene: cleared " + ", ".join(short(d) for d in dropped)
@@ -415,12 +522,18 @@ def update(led: dict, args: dict, campaign: Path | None = None) -> list[str]:
 
     if "map" in args and args["map"] is not None:
         led["map"] = _parse_map(_asdict(args["map"], "map")) if args["map"] else None
+        off = [n for n, w in led["who"].items() if led["map"] and w.get("xy")
+               and not (w["xy"][0] < led["map"]["w"] and w["xy"][1] < led["map"]["h"])]
+        for n in off:
+            led["who"][n].pop("xy")
+        if off:
+            notes.append(f"CHECK: {', '.join(call(led, n) for n in off)} would be off the new map; give them a square.")
 
-    for w in _aslist(args.get("who"), "who"):
-        w = _asdict(w, "who")
+    def put(w) -> None:
+        w = _entry(w, "who", notes)
         if not w.get("name"):
             raise LedgerError("who: each entry needs a name")
-        name = match_name(w["name"], known)
+        name = match_name(w["name"], known, stage)
         cur = led["who"].get(name, {})
         side = w.get("side") or cur.get("side") or ("pc" if name in chars else "other")
         if side not in SIDES:
@@ -430,12 +543,21 @@ def update(led: dict, args: dict, campaign: Path | None = None) -> list[str]:
             if key in w:
                 new[key] = str(w[key] or "")
         if "hidden" in w:
-            new["hidden"] = bool(w["hidden"])
+            new["hidden"] = _flag(w["hidden"], "who.hidden")
+        if "place" in w:
+            new["place"] = str(w["place"] or "")
+            if not elsewhere(led, new):
+                new.pop("place")
+            elif elsewhere(led, new) != elsewhere(led, cur):
+                new.pop("xy", None)
         if w.get("xy") is not None:
             xy = _aslist(w["xy"], "xy")
             if len(xy) != 2:
                 raise LedgerError(f"who: xy for {name} must be [column, row]")
-            xy = [int(xy[0]), int(xy[1])]
+            try:
+                xy = [int(xy[0]), int(xy[1])]
+            except (TypeError, ValueError) as exc:
+                raise LedgerError(f"who: xy for {name} must be [column, row], two whole numbers") from exc
             m = led.get("map")
             if m and not (0 <= xy[0] < m["w"] and 0 <= xy[1] < m["h"]):
                 raise LedgerError(f"who: {name} at {xy} is off the {m['w']}x{m['h']} map (squares count from 0)")
@@ -456,15 +578,17 @@ def update(led: dict, args: dict, campaign: Path | None = None) -> list[str]:
             if led.get("map"):
                 notes.append(f"{call(led, name)} has a new spot but no square; give xy to keep distances right.")
         led["who"][name] = new
+        stage.add(name)
         if name not in known:
             known.append(name)
+    each("who", put)
     for name in _aslist(args.get("gone"), "gone"):
         key = match_name(name, led["who"])
         if led["who"].pop(key, None) is None:
             notes.append(f"'{name}' wasn't in the scene.")
 
-    for t in _aslist(args.get("threads"), "threads"):
-        t = _asdict(t, "threads")
+    def thread(t) -> None:
+        t = _entry(t, "threads", notes)
         if t.get("id"):
             cur = _find(led["threads"], t["id"], "thread")
             for key in ("text", "dm", "who"):
@@ -472,7 +596,13 @@ def update(led: dict, args: dict, campaign: Path | None = None) -> list[str]:
                     cur[key] = t[key]
             if "due" in t:
                 cur["due"] = parse_when(t["due"], led["now"])
-            continue
+            if "when" in t:
+                cur["when"] = str(t["when"] or "")
+            if "kind" in t and t["kind"] in THREAD_KINDS:
+                cur["kind"] = t["kind"]
+            if "public" in t:
+                cur["public"] = _flag(t["public"], "threads.public")
+            return
         kind = t.get("kind", "lead")
         if kind not in THREAD_KINDS:
             raise LedgerError(f"threads: kind must be one of {', '.join(THREAD_KINDS)}")
@@ -485,10 +615,12 @@ def update(led: dict, args: dict, campaign: Path | None = None) -> list[str]:
                          "('+3h', 'dusk', 'day 3 18:00') or an event (when), or it will be forgotten.")
         led["threads"].append({"id": _new_id(led, "t"), "kind": kind, "text": str(t["text"]), "dm": t.get("dm", ""),
                                "who": t.get("who", ""), "due": due, "when": t.get("when", ""),
-                               "public": bool(t.get("public", kind in PUBLIC_KINDS)), "since": led["now"]})
+                               "public": _flag(t.get("public", kind in PUBLIC_KINDS), "threads.public"), "since": led["now"]})
         notes.append(f"Added {kind} {led['threads'][-1]['id']}" + (f", due {fmt_time(due)}" if due is not None else "") + ".")
-    for d in _aslist(args.get("done"), "done"):
-        d = d if isinstance(d, dict) else {"id": d}
+    each("threads", thread)
+
+    def done(d) -> None:
+        d = _entry(d, "done", notes) if isinstance(d, dict) or str(d).lstrip().startswith("{") else {"id": d}
         t = _find(led["threads"], d.get("id", ""), "thread")
         led["threads"].remove(t)
         led.setdefault("closed", []).append({"text": t["text"], "kind": t["kind"], "how": d.get("how", ""),
@@ -496,8 +628,10 @@ def update(led: dict, args: dict, campaign: Path | None = None) -> list[str]:
         led["closed"] = led["closed"][-40:]
         meter["moved_at"], meter["moved"] = meter["exchange"], f"closed: {t['text'][:80]}"
 
-    for p in _aslist(args.get("pressures"), "pressures"):
-        p = _asdict(p, "pressures")
+    each("done", done)
+
+    def pressure(p) -> None:
+        p = _entry(p, "pressures", notes)
         if not p.get("name") or not _aslist(p.get("steps"), "steps"):
             raise LedgerError("pressures: each needs a name and a list of steps (things the players will see happen)")
         steps = [str(s) for s in _aslist(p["steps"], "steps")]
@@ -514,21 +648,25 @@ def update(led: dict, args: dict, campaign: Path | None = None) -> list[str]:
             first = parse_when(p.get("first"), led["now"]) or (led["now"] + every if every else None)
             led["pressures"].append({"id": _new_id(led, "p"), "name": p["name"], "steps": steps, "at": 0, "every": every,
                                      "next": first, "owed": []})
-    for ref in _aslist(args.get("fire"), "fire"):
+    each("pressures", pressure)
+
+    def fire(ref) -> None:
         p = _find(led["pressures"], ref, "pressure")
         if p["at"] >= len(p["steps"]):
             raise LedgerError(f"{p['name']} has no steps left; add more with pressures, or end it with drop")
         notes.append(f"PRESSURE STEP: {_fire(led, p)}")
-    for ref in _aslist(args.get("shown"), "shown"):
+    each("fire", fire)
+
+    def shown(ref) -> None:
         p = _find(led["pressures"], ref, "pressure")
         if p.get("owed"):
-            step = p["owed"].pop(0)
-            meter["moved_at"], meter["moved"] = meter["exchange"], step["text"][:100]
-    for ref in _aslist(args.get("drop"), "drop"):
-        led["pressures"].remove(_find(led["pressures"], ref, "pressure"))
+            led["meter"]["moved_at"], led["meter"]["moved"] = led["meter"]["exchange"], p["owed"][-1]["text"][:100]
+            p["owed"] = []
+    each("shown", shown)
+    each("drop", lambda ref: led["pressures"].remove(_find(led["pressures"], ref, "pressure")))
 
-    for f in _aslist(args.get("facts"), "facts"):
-        f = _asdict(f, "facts")
+    def fact(f) -> None:
+        f = _entry(f, "facts", notes)
         about = [match_name(a, known) for a in _aslist(f.get("about"), "about")]
         if not about or not f.get("text"):
             raise LedgerError("facts: each needs text and about (the names it should come back with)")
@@ -536,37 +674,49 @@ def update(led: dict, args: dict, campaign: Path | None = None) -> list[str]:
         if kind not in FACT_KINDS:
             raise LedgerError(f"facts: kind must be one of {', '.join(FACT_KINDS)}")
         if any(o["text"].strip().lower() == str(f["text"]).strip().lower() for o in led["facts"]):
-            continue
+            return
+        public = _flag(f.get("public", False), "facts.public")
+        unseen = [n for n, w in led["who"].items() if w.get("hidden") and w.get("side") != "pc"
+                  and (n in about or mentions(n, set(words(f["text"]))))]
+        if public and unseen:
+            public = False
+            notes.append(f"CHECK: kept from the players, because {short(unseen[0])} is hidden: '{_clip(f['text'], 60)}'.")
         led["facts"].append({"id": _new_id(led, "f"), "about": about, "text": str(f["text"]), "kind": kind,
-                             "public": bool(f.get("public", False)), "at": led["now"]})
-    for ref in _aslist(args.get("forget"), "forget"):
-        led["facts"].remove(_find(led["facts"], ref, "fact"))
+                             "public": public, "at": led["now"]})
+    each("facts", fact)
+    each("forget", lambda ref: led["facts"].remove(_find(led["facts"], ref, "fact")))
 
     if args.get("stakes"):
         for pc, text in _asdict(args["stakes"], "stakes").items():
-            led["stakes"][match_name(pc, known)] = str(text)
+            led["stakes"][match_name(pc, known, set(chars) or stage)] = str(text)
 
     if args.get("hold"):
-        h = _asdict(args["hold"], "hold")
+        h = _entry(args["hold"], "hold", notes)
         if not h.get("pc") or not h.get("trigger"):
             raise LedgerError("hold: needs pc and trigger (what they may react to)")
-        led["holds"].append({"id": _new_id(led, "h"), "pc": match_name(h["pc"], known), "reaction": h.get("reaction", ""),
+        led["holds"].append({"id": _new_id(led, "h"), "pc": match_name(h["pc"], known, set(chars) or stage), "reaction": h.get("reaction", ""),
                              "trigger": h["trigger"], "pending": h.get("pending", ""), "at": meter["exchange"]})
     if args.get("release"):
         r = args["release"]
-        r = _asdict(r, "release") if not isinstance(r, str) or r.lstrip().startswith("{") else {"id": r}
-        if not str(r.get("answer", "")).strip():
-            raise LedgerError("release: say what the player answered (answer: 'uses Shield' / 'declines'). "
-                              "Silence isn't an answer; keep holding.")
+        r = _entry(r, "release", notes) if not isinstance(r, str) or r.lstrip().startswith("{") else {"id": r}
+        if not str(r.get("answer", "")).strip() or r.get("used") in (None, ""):
+            raise LedgerError("release: needs what the player answered, in their words, and used: true (they react) or false (they "
+                              "decline). No answer yet, or 'hold on'? Then don't release; keep waiting.")
+        used = _flag(r["used"], "release.used")
         h = _find(led["holds"], r.get("id", ""), "hold")
         led["holds"].remove(h)
-        notes.append(f"Released {h['id']}: {short(h['pc'])} {r['answer']}. Now apply: {h.get('pending') or h['trigger']}")
+        waiting = h.get("pending") or h["trigger"]
+        notes.append(f"Released {h['id']}: {short(h['pc'])} {r['answer']}. " + (
+            f"They USED {h.get('reaction') or 'it'}: work out what that changes, THEN apply only what is left of: {waiting}" if used
+            else f"They declined. Now apply: {waiting}"))
 
     if args.get("recap"):
         led["recap"] = str(args["recap"])
     if args.get("moved"):
         meter["moved_at"], meter["moved"] = meter["exchange"], str(args["moved"])[:160]
-    return notes
+    if failed and json.dumps(led, sort_keys=True, default=str) == before:
+        raise LedgerError("; ".join(failed))
+    return [f"NOT SAVED: {f}. Everything else was; send just that part again." for f in failed] + notes
 
 
 def _inside(f: dict, xy) -> bool:
@@ -590,7 +740,7 @@ def _parse_map(m: dict) -> dict:
             raise LedgerError("map.features: each needs x and y (and optionally w, h, name, kind)") from exc
         if g["x"] < 0 or g["y"] < 0 or g["x"] >= w or g["y"] >= h or g["w"] < 1 or g["h"] < 1:
             raise LedgerError(f"map.features: '{g['name']}' is off the {w}x{h} map")
-        if f.get("hidden"):
+        if _flag(f.get("hidden", False), "map.features.hidden"):
             g["hidden"] = True
         feats.append(g)
     return {"w": w, "h": h, "features": feats}
@@ -611,18 +761,25 @@ def obligations(led: dict, campaign: Path | None = None, party: bool = False) ->
     for h in led["holds"]:
         out.append(f"HELD REACTION {h['id']}: {short(h['pc'])} may use {h['reaction'] or 'a reaction'} against: {_dot(h['trigger'])} "
                    f"Do not apply it or move on until they answer; then release it.")
-    for p in led["pressures"]:
-        for step in p.get("owed", []):
-            out.append(f"SHOW NOW ({p['id']}): {_dot(step['text'])} Put it on screen in this reply, then mark shown.")
+    owed = sorted(((st["at"], p["id"], st["text"]) for p in led["pressures"] for st in p.get("owed", [])), key=lambda o: o[0])
+    if owed:  # after a long skip, the newest is the scene and the rest is news
+        _, pid, text = owed[-1]
+        out.append(f"SHOW NOW ({pid}): {_dot(text)} Put it on screen in this reply, then mark shown.")
+        if len(owed) > 1:
+            out.append("ALSO HAPPENED while time passed; a line or two as news, sights or gossip, then mark shown: "
+                       + " | ".join(f"({p}) {_clip(t, 140)}" for _, p, t in owed[:-1]))
     for t in sorted((t for t in led["threads"] if t.get("due") is not None), key=lambda t: t["due"]):
         if t["due"] <= now:
             late = f"{fmt_span(now - t['due'])} late" if now - t["due"] >= 15 else "due now"
             out.append(f"OWED ({t['id']}, {late}): {t['kind']}: {_dot(t['text'])}{_dm(t)} Deliver it, or show why it failed.")
     quiet = meter["exchange"] - meter["moved_at"]
     if quiet >= STALL_AFTER and not led["holds"]:
-        nxt = next((p for p in sorted(led["pressures"], key=lambda p: p.get("next") or math.inf)
-                    if p["at"] < len(p["steps"]) and not p.get("owed")), None)
-        how = (f"Fire {p_ref(nxt)} now ({nxt['steps'][nxt['at']]})" if nxt
+        ready = [p for p in led["pressures"] if p["at"] < len(p["steps"]) and not p.get("owed")]
+        loose = next((p for p in ready if p.get("next") is None), None)
+        timed = min((p for p in ready if p.get("next") is not None), key=lambda p: p["next"], default=None)
+        how = (f"Fire {p_ref(loose)} now ({loose['steps'][loose['at']]})" if loose
+               else f"Bring a consequence to them, or skip ahead to the next thing on the clock ({timed['name']}, in "
+                    f"{fmt_span(timed['next'] - now)}; it keeps its own time)" if timed
                else "Cut to the next real decision, or bring a consequence to them")
         out.append(f"STALLED: {quiet} exchanges and nothing has changed. {how}. Don't ask 'what do you do?' into an empty room.")
     sc = led["scene"]
@@ -699,7 +856,8 @@ def brief(led: dict, campaign: Path | None = None, text: str = "", party: bool =
     if led["who"]:
         L.append("WHERE EVERYONE IS:")
         for n, w in led["who"].items():
-            bits = [w.get("at") or ("" if w.get("xy") else "position not set")]
+            away = elsewhere(led, w)
+            bits = [f"NOT HERE, at {away}" if away else "", w.get("at") or ("" if w.get("xy") else "position not set")]
             if w.get("xy"):
                 bits.append(f"square {w['xy'][0]},{w['xy'][1]}")
             if w.get("doing"):
@@ -711,6 +869,7 @@ def brief(led: dict, campaign: Path | None = None, text: str = "", party: bool =
                 cond = ", ".join(map(str, c.get("conditions") or []))
                 bits.append(f"HP {c.get('hit_points_current')}/{c.get('hit_points_max')}, AC {c.get('armor_class')}"
                             + (f", {cond}" if cond else ""))
+                bits.append(bonuses(c))
             L.append(f"- {call(led, n)} [{w.get('side')}]: " + "; ".join(b for b in bits if b))
         d = distances(led)
         if d:
@@ -742,10 +901,37 @@ def brief(led: dict, campaign: Path | None = None, text: str = "", party: bool =
             when = f" in {fmt_span(p['next'] - led['now'])}" if p.get("next") is not None else " when you fire it"
             L.append(f"- {p_ref(p)} {p['at']}/{len(p['steps'])}, next{when}: {_clip(p['steps'][p['at']], 150)}")
     if led["stakes"]:
-        L.append("STAKES: " + " | ".join(f"{short(n)}: {_clip(s, 120)}" for n, s in led["stakes"].items()))
+        L.append("STAKES: " + " | ".join(f"{short(n)}: {_clip(s, 400)}" for n, s in led["stakes"].items()))
     for note in led.get("lint") or []:
         L.append(f"LAST MESSAGE SLIPPED: {note}")
     return "\n".join(L)
+
+
+_SKILLS = {"acrobatics": "dexterity", "animal handling": "wisdom", "arcana": "intelligence", "athletics": "strength",
+           "deception": "charisma", "history": "intelligence", "insight": "wisdom", "intimidation": "charisma",
+           "investigation": "intelligence", "medicine": "wisdom", "nature": "intelligence", "perception": "wisdom",
+           "performance": "charisma", "persuasion": "charisma", "religion": "intelligence", "sleight of hand": "dexterity",
+           "stealth": "dexterity", "survival": "wisdom"}
+
+
+def bonuses(c: dict) -> str:
+    """'initiative +2, Stealth +7, Perception +3': what to add, worked out from the sheet, Expertise and Alert included."""
+    def mod(ability):
+        a = (c.get("abilities") or {}).get(ability)
+        return ((a.get("score", 10) if isinstance(a, dict) else 10) - 10) // 2
+    if not c.get("abilities"):
+        return ""
+    level = sum(int(k.get("level") or 0) for k in c.get("classes") or [] if isinstance(k, dict)) or 1
+    prof = 2 + (level - 1) // 4
+    feats = " | ".join(str(f.get("name", "")) for f in c.get("features") or [] if isinstance(f, dict)).lower()
+    expert = " ".join(re.findall(r"expertise:([^|]*)", feats))
+    new_rules = str(c.get("rules_version") or "2024") != "2014"
+    out = [f"initiative {mod('dexterity') + (prof if new_rules and re.search(r'(^|[ :])alert($| )', feats) else 0):+d}"]
+    for s in c.get("skill_proficiencies") or []:
+        ability = _SKILLS.get(str(s).lower())
+        if ability:
+            out.append(f"{s} {mod(ability) + prof * (2 if str(s).lower() in expert else 1):+d}")
+    return ", ".join(out)
 
 
 def recall(led: dict, campaign: Path, about: str) -> str:
@@ -777,20 +963,28 @@ def recall(led: dict, campaign: Path, about: str) -> str:
 
 def public_view(led: dict, campaign: Path | None = None) -> dict:
     """Only what players may see. Anything hidden, secret or DM-only is left out by construction."""
-    spots = [({"name": n, "short": call(led, n), "side": w.get("side"), "at": w.get("at", ""), "xy": w.get("xy")}, bool(w.get("hidden")))
-             for n, w in led["who"].items()]
-    who = [e for e, hidden in spots if not hidden]
-    own = [e for e, hidden in spots if hidden and e["side"] == "pc"]  # the server shows each only to its own player
+    def spot(n, w):
+        away = elsewhere(led, w)
+        e = {"name": n, "short": call(led, n), "side": w.get("side"), "at": w.get("at", ""), "xy": None if away else w.get("xy")}
+        return {**e, "place": away} if away else e
+    who = [spot(n, w) for n, w in led["who"].items() if not w.get("hidden")]
+    # the server shows each of these only to its own player
+    own = [spot(n, w) for n, w in led["who"].items() if w.get("hidden") and w.get("side") == "pc"]
+    pcs = [w for w in led["who"].values() if w.get("side") == "pc"]
+    here = [w for w in pcs if not elsewhere(led, w)]
+    # a place only a sneaking character has reached isn't the others' to know
+    place = "" if len(pcs) > 1 and here and all(w.get("hidden") for w in here) else led["scene"].get("place", "")
+    unseen = [n for n, w in led["who"].items() if w.get("hidden") and w.get("side") != "pc"]
     m = led.get("map")
     if m:
         m = {"w": m["w"], "h": m["h"], "features": [{k: f[k] for k in ("name", "kind", "x", "y", "w", "h")}
                                                     for f in m["features"] if not f.get("hidden")]}
     people = {}
     for f in led["facts"]:
-        if f.get("public"):
+        if f.get("public") and not any(n in f["about"] or mentions(n, set(words(f["text"]))) for n in unseen):
             for a in f["about"]:
                 people.setdefault(a, []).append(f["text"])
-    return {"v": 1, "place": led["scene"].get("place", ""), "time": time_words(led["now"]), "day": led["now"] // DAY + 1,
+    return {"v": 1, "place": place, "time": time_words(led["now"]), "day": led["now"] // DAY + 1,
             "clock": f"{led['now'] % DAY // 60:02d}:{led['now'] % 60:02d}", "who": who, "own": own, "map": m,
             "threads": [{"kind": t["kind"], "text": t["text"]} for t in led["threads"] if t.get("public")],
             "closed": [{"kind": t["kind"], "text": t["text"], "how": t.get("how", "")}

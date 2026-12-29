@@ -26,9 +26,9 @@ class Times(unittest.TestCase):
                 core.parse_clock(bad)
 
     def test_span(self):
-        for text, want in (("2h", 120), ("1d 6h", 1800), ("45 minutes", 45), ("1.5h", 90), ("round", 0), ("2 hours and 10 min", 130)):
+        for text, want in (("2h", 120), ("1d 6h", 1800), ("45 minutes", 45), ("1.5h", 90), ("round", 0), ("2h30m", 150), ("half an hour", 30), ("1 week", 7 * core.DAY), ("long rest", 480), ("an hour", 60), ("3 rounds", 0), ("2 hours and 10 min", 130)):
             self.assertEqual(core.parse_span(text), want, text)
-        for bad in ("a while", "3 weeks", ""):
+        for bad in ("a while", "sometime", ""):
             with self.assertRaises(core.LedgerError, msg=bad):
                 core.parse_span(bad)
 
@@ -99,9 +99,67 @@ class Updates(unittest.TestCase):
     def test_silence_does_not_release_a_held_reaction(self):
         self.up(hold={"pc": "Ana", "reaction": "Shield", "trigger": "arrow, 17 to hit"})
         with self.assertRaises(core.LedgerError):
-            self.up(release={"id": "h1"})
-        self.up(release={"id": "h1", "answer": "declines"})
+            self.up(release={"id": "h1", "answer": "hold on, thinking"})
+        self.assertIn("declined. Now apply", " ".join(self.up(release={"id": "h1", "used": False, "answer": "no"})))
         self.assertEqual(self.led["holds"], [])
+
+    def test_released_reaction_that_was_used_is_not_applied_as_is(self):
+        self.up(hold={"pc": "Ana", "reaction": "Shield", "trigger": "arrow, 17 to hit", "pending": "7 piercing"})
+        self.assertIn("USED Shield", " ".join(self.up(release={"id": "h1", "used": "true", "answer": "yes, Shield"})))
+
+    def test_a_scout_goes_alone(self):
+        self.up(scene={"place": "Mill"}, who=[{"name": "Ana", "side": "pc", "at": "door"}, {"name": "Teo", "side": "pc", "at": "yard"}])
+        self.up(who=[{"name": "Teo", "place": "Secret vault", "at": "behind a tomb", "hidden": True}])
+        view = core.public_view(self.led)
+        self.assertEqual((view["place"], [w["name"] for w in view["who"]], view["own"][0]["place"]), ("Mill", ["Ana"], "Secret vault"))
+        self.assertNotIn("vault", json.dumps({**view, "own": []}))
+        self.assertIn("NOT HERE, at Secret vault", core.brief(self.led))
+        self.up(who=[{"name": "Teo", "place": "", "at": "door"}])
+        self.assertNotIn("NOT HERE", core.brief(self.led))
+
+    def test_scene_moved_with_only_a_hidden_character_is_not_published(self):
+        self.up(who=[{"name": "Ana", "side": "pc", "place": "Mill"}, {"name": "Teo", "side": "pc", "hidden": True}], scene={"place": "Vault"})
+        self.up(who=[{"name": "Ana", "side": "pc", "place": "Mill"}])
+        self.assertEqual(core.public_view(self.led)["place"], "")
+
+    def test_rewording_a_place_keeps_the_fight(self):
+        self.up(scene={"place": "Tower"}, map={"w": 9, "h": 9}, who=[{"name": "Ana", "side": "pc", "xy": [0, 0]}, {"name": "Orc", "side": "foe", "xy": [2, 0]}])
+        self.up(scene={"place": "The tower"})
+        self.up(scene={"place": "Tower, top floor"})
+        self.assertIn("Orc", self.led["who"])
+        self.up(scene={"place": "Tower, top floor", "new": True})
+        self.assertNotIn("Orc", self.led["who"])
+
+    def test_text_booleans_and_field_names(self):
+        self.up(facts=[{"about": "Bo", "text": "is the spy", "public": "false"}],
+                threads=[{"type": "promise", "text": "bring the key", "deadline": "+2h"}], who=[{"name": "Bo", "hidden": "false", "position": "bar"}])
+        self.assertFalse(self.led["facts"][0]["public"] or self.led["who"]["Bo"]["hidden"])
+        self.assertEqual((self.led["threads"][0]["kind"], self.led["threads"][0]["due"], self.led["who"]["Bo"]["at"]), ("promise", 600, "bar"))
+        self.assertIn("no 'mood'", " ".join(self.up(who=[{"name": "Bo", "mood": "sour"}])))
+        with self.assertRaises(core.LedgerError):
+            self.up(facts=[{"about": "Bo", "text": "lies", "public": "maybe"}])
+
+    def test_facts_about_someone_hidden_stay_private(self):
+        self.up(who=[{"name": "Vex Marrow", "side": "foe", "hidden": True}], facts=[{"about": "dock", "text": "Vex Marrow owns it", "public": True}])
+        self.assertNotIn("Vex", json.dumps(core.public_view(self.led)))
+
+    def test_two_people_with_one_first_name(self):
+        self.up(who=[{"name": "Mara Quill", "side": "pc"}, {"name": "Mara Stone", "side": "pc"}])
+        with self.assertRaises(core.LedgerError):
+            self.up(who=[{"name": "Mara", "at": "door"}])
+        self.assertIn("Mara Stone [pc]", core.brief(self.led))
+
+    def test_a_long_skip_is_one_scene_and_some_news(self):
+        self.up(pressures=[{"name": "Grey", "every": "6h", "steps": ["one", "two", "three", "four"]}])
+        self.up(advance="1d")
+        owed = core.obligations(self.led)
+        self.assertEqual(sum("SHOW NOW" in o for o in owed), 1)
+        self.assertTrue(any("ALSO HAPPENED" in o and "one" in o for o in owed))
+
+    def test_bonuses_count_expertise_and_alert(self):
+        c = {"abilities": {"dexterity": {"score": 17}, "wisdom": {"score": 12}}, "classes": [{"level": 1}], "skill_proficiencies": ["Stealth", "Perception"],
+             "features": [{"name": "Expertise: Stealth and Sleight of Hand"}, {"name": "Origin Feat: Alert"}]}
+        self.assertEqual(core.bonuses(c), "initiative +5, Stealth +7, Perception +3")
 
     def test_public_view_leaks_nothing_hidden(self):
         self.up(scene={"place": "Dock", "question": "SECRETQ"}, map={"w": 9, "h": 9, "features": [
@@ -152,10 +210,14 @@ class Updates(unittest.TestCase):
 
 class Dice(unittest.TestCase):
     def test_wrong_sums_and_unrolled_numbers(self):
-        self.assertTrue(hooks.dice_problems("Stealth check: 6 + 3 = 10", {6}))
-        self.assertTrue(hooks.dice_problems("**Stealth: 25** (18 + 7)", {4}))
-        self.assertFalse(hooks.dice_problems("**Stealth: 25** (18 + 7)", {18}))
-        self.assertFalse(hooks.dice_problems("You pay 6 + 3 = 9 gold", set()))
+        rolls = hooks.Rolls(['{"total":12,"result":"1d20 (7) + 5 = `12`"}', '{"results":[{"expression":"2d20kh1-1","result":"2d20kh1 (13, ~~3~~) - 1 = `12`"}]}'])
+        for bad in ("Stealth check: 6 + 3 = 10", "Stealth check: 20 + 5 = 25", "Attack: 5 + 3 = 8", "**Stealth: 24**", "a natural 20!",
+                    "Perception check: 3 - 1 = 2"):
+            self.assertTrue(hooks.dice_problems(bad, rolls), bad)
+        for fine in ("Stealth check: 7 + 5 = 12", "**Stealth: 12** (7 + 5)", "Stealth: 7 + 5 + 3 = 15", "Deception: 13 - 1 = 12",
+                     "**Stealth: 12**", "Passive Perception: 14", "Perception: 60 ft"):
+            self.assertFalse(hooks.dice_problems(fine, rolls), fine)
+        self.assertFalse(hooks.dice_problems("You pay 6 + 3 = 9 gold", rolls))
 
 
 class Wired(unittest.TestCase):
@@ -206,7 +268,7 @@ class Wired(unittest.TestCase):
         out = json.loads(self.hook("ledger_hooks.py", "campaign", tool_input={"advance": "1h"}).stdout)
         self.assertEqual(out["hookSpecificOutput"]["updatedInput"], {"advance": "1h", "campaign": self.camp.name})
 
-    def test_server_saves_good_updates_and_rejects_bad_ones_whole(self):
+    def test_server_keeps_the_good_parts_and_names_the_bad(self):
         def rpc(i, name, args):
             return json.dumps({"jsonrpc": "2.0", "id": i, "method": "tools/call",
                                "params": {"name": name, "arguments": {"campaign": self.camp.name, **args}}})
@@ -219,8 +281,9 @@ class Wired(unittest.TestCase):
                              text=True, env=self.env, cwd=self.proj, timeout=20)
         got = {m["id"]: m["result"] for m in map(json.loads, run.stdout.splitlines())}
         self.assertFalse(got[1]["isError"])
-        self.assertTrue(got[2]["isError"] and got[3]["isError"])
-        self.assertIn("09:00", got[4]["content"][0]["text"])
+        self.assertIn("NOT SAVED: threads", got[2]["content"][0]["text"])
+        self.assertTrue(got[3]["isError"])
+        self.assertIn("10:00", got[4]["content"][0]["text"])
         self.assertTrue((self.camp / "table_public.json").is_file())
 
 

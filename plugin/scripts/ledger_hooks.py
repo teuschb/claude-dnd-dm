@@ -36,6 +36,11 @@ _LABEL = (r"\b(?:check|save|saving throw|attack|initiative|rolled|rolls?|to hit|
 _MODS = r"((?:\s*[+\u2212-]\s*\d{1,2}(?!\d*d\d))+)"
 SUM_RE = re.compile(_LABEL + r"[^()\n=]{0,40}?\(?(\d{1,2})" + _MODS + r"\s*=\s*\**(\d{1,2})\b", re.I)
 PAREN_RE = re.compile(_LABEL + r"[^()\n=\d]{0,30}\**(\d{1,2})\**\s*\((\d{1,2})" + _MODS + r"\)", re.I)
+TOTAL_RE = re.compile(r"(?<!passive )" + _LABEL + r"(?:\s+(?:check|save|roll))?\**\s*:\s*\**(\d{1,2})\b(?!\s*(?:[+\u2212/-]\s*\d|\(|ft|feet|gp|d\d|hp|\d))", re.I)
+NATURAL_RE = re.compile(r"\b(?:natural|nat)\s+(20|twenty|1|one)\b", re.I)
+HURT_RE = re.compile(r"\b(?:takes?|loses?|suffers?)\s+\**\d+|\bHP\b[^\n.]{0,12}\d+\s*(?:/|of|\u2192|->)|\b(?:drops?|falls?|down) to 0\b", re.I)
+ASK_TOOLS = {"party_resolve_action", "party_push"}
+PARTY_IDLE = 30 * 60  # seconds without a post or a watcher before a party campaign counts as solo again
 HP_TOOLS = {"update_character", "bulk_update_characters", "combat_action", "apply_effect", "next_turn", "end_combat"}
 
 
@@ -50,7 +55,14 @@ def session_campaign(payload: dict) -> Path | None:
 
 
 def is_party(campaign: Path) -> bool:
-    return (campaign / "party" / "actions.jsonl").is_file()
+    """Is a Party Mode table running now? Last week's queue file doesn't make tonight's solo game one."""
+    for name in ("dm_watching", "actions.jsonl", "responses.jsonl"):
+        try:
+            if time.time() - (campaign / "party" / name).stat().st_mtime < PARTY_IDLE:
+                return True
+        except OSError:
+            continue
+    return False
 
 
 # --------------------------------------------------------------------- dice
@@ -68,32 +80,61 @@ def log_roll(payload: dict) -> None:
                              "out": guard.response_text(payload.get("tool_response"))[:4000]}) + "\n")
 
 
-def rolled_numbers(payload: dict, last: int = 60) -> set[int] | None:
-    """Every number the dice server returned lately; None when this session has rolled nothing on record."""
+class Rolls:
+    """What the dice server really returned lately: (faces, modifiers, total) for each roll."""
+
+    def __init__(self, outputs: list[str]):
+        self.rolls: list[tuple[set[int], int, int]] = []
+        for out in outputs:
+            for m in re.finditer(r"([^`{}]*)=\s*`(-?\d+)`", out):
+                left = m.group(1).rsplit('"', 1)[-1]
+                faces: set[int] = set()
+                for dice, group in re.findall(r"(\d*d\d+\w*)\s*\(([^)]*)\)", left):
+                    if "d20" in dice:
+                        faces.update(int(n) for n in re.findall(r"\d+", group))
+                bonus = sum(int(n) * (1 if sign == "+" else -1)
+                            for sign, n in re.findall(r"([+-])\s*(\d+)(?!\d*d)", re.sub(r"\([^)]*\)", "", left)))
+                self.rolls.append((faces, bonus, int(m.group(2))))
+        self.totals = {t for _, _, t in self.rolls}
+        self.faces = set().union(*(f for f, _, _ in self.rolls)) if self.rolls else set()
+
+    def made(self, die: int, mods: int, total: int) -> bool:
+        """This die with this total; or the kept die with a bonus added afterwards (Guidance, Bardic Inspiration)."""
+        return any(die in faces and (total == t or die == t - bonus and (bonus == 0 or 1 <= mods - bonus <= 12))
+                   for faces, bonus, t in self.rolls)
+
+
+def rolled(payload: dict, last: int = 60) -> Rolls:
     try:
         lines = roll_log(payload).read_text(encoding="utf-8").splitlines()[-last:]
     except OSError:
-        return None
-    nums: set[int] = set()
-    for line in lines:
-        nums.update(int(n) for n in re.findall(r"\d+", str(json.loads(line).get("out", ""))))
-    return nums
+        lines = []
+    return Rolls([str(json.loads(line).get("out", "")).replace('\\"', '"') for line in lines])
 
 
-def dice_problems(text: str, rolled: set[int] | None) -> list[str]:
+def dice_problems(text: str, rolls: Rolls | None) -> list[str]:
     """Sums that are wrong, or d20 results the dice server never gave. Only looks at labelled d20 rolls."""
-    found = [(int(m.group(1)), m.group(2), int(m.group(3))) for m in SUM_RE.finditer(text or "")]
-    found += [(int(m.group(2)), m.group(3), int(m.group(1))) for m in PAREN_RE.finditer(text or "")]
+    text = text or ""
+    found = [(int(m.group(1)), m.group(2), int(m.group(3))) for m in SUM_RE.finditer(text)]
+    found += [(int(m.group(2)), m.group(3), int(m.group(1))) for m in PAREN_RE.finditer(text)]
     out = []
     for die, mods, total in found:
         if die > 20:
             continue  # damage or hit points, not a d20
         shown = f"{die}{mods.rstrip()} = {total}"
-        want = die + sum(int(n) * (1 if sign == "+" else -1) for sign, n in re.findall(r"([+\u2212-])\s*(\d+)", mods))
-        if want != total:
-            out.append(f"'{shown}' doesn't add up (it is {want})")
-        elif rolled is not None and die not in rolled and total not in rolled:
+        add = sum(int(n) * (1 if sign == "+" else -1) for sign, n in re.findall(r"([+\u2212-])\s*(\d+)", mods))
+        if die + add != total:
+            out.append(f"'{shown}' doesn't add up (it is {die + add})")
+        elif rolls is not None and not rolls.made(die, add, total):
             out.append(f"'{shown}' isn't a result the dice server gave this session")
+    if rolls is not None:
+        for m in TOTAL_RE.finditer(text):
+            n = int(m.group(1))
+            if n not in rolls.totals and n not in rolls.faces:
+                out.append(f"'{m.group(0).strip('* ')}' isn't a result the dice server gave this session")
+        for m in NATURAL_RE.finditer(text):
+            if (20 if m.group(1).lower() in ("20", "twenty") else 1) not in rolls.faces:
+                out.append(f"'{m.group(0)}' wasn't on any d20 rolled this session")
     return out
 
 
@@ -159,26 +200,46 @@ def campaign(payload: dict) -> int:
     return 0
 
 
+def _names(pc: str, text: str, pcs) -> bool:
+    """Is this character meant? Their full name, or any part of it no other character shares."""
+    ws = set(core.words(text))
+    others = set().union(*(core.name_keys(o) for o in pcs if o != pc)) if len(pcs) > 1 else set()
+    return set(core.words(pc)) <= ws or bool((core.name_keys(pc) - others) & ws)
+
+
 def held(payload: dict) -> int:
     camp = session_campaign(payload)
     if not camp or not core.exists(camp):
         return 0
     tool, given = guard.short_name(payload.get("tool_name", "")), payload.get("tool_input") or {}
     holds = core.load(camp)["holds"]
-    if not holds or tool not in HP_TOOLS:
+    if not holds or tool not in HP_TOOLS | ASK_TOOLS:
         return 0
+    pcs = core.characters(camp)
+    if tool in ASK_TOOLS:   # asking the player is the point; telling the table what it cost them is not
+        for h in holds:
+            for text in [given.get("narrative") or ""] + narration.private_texts(given):
+                for line in re.split(r"(?<=[.!?])\s+|\n", text):
+                    if HURT_RE.search(line) and not line.rstrip().endswith("?") and _names(h["pc"], line, pcs) \
+                            and not re.search(r"\b(?:if|unless|would|will|or)\b", line, re.I):
+                        sys.stderr.write(f"Blocked {tool}: it tells the table what happened to {core.short(h['pc'])}, whose reaction ({h['id']}: "
+                                         f"{h.get('reaction') or 'reaction'}) is still open. Ask, with the bare total, and leave the outcome out "
+                                         "until they answer.\n")
+                        return 2
+        return 0
+    given = {k: v for k, v in given.items() if k not in ("attacker", "source", "caster", "attacker_name", "actor")}
     blob = json.dumps(given)
     if tool == "update_character" and not re.search(r"hit_points|temporary|conditions|death_save|hp", blob):
         return 0
     if tool not in ("next_turn", "end_combat"):
-        target = blob + " " + " ".join(n for n, c in core.characters(camp).items() if c.get("id") and c["id"] in blob)
-        holds = [h for h in holds if core.mentions(h["pc"], set(core.words(target)))]
+        target = blob + " " + " ".join(n for n, c in pcs.items() if c.get("id") and c["id"] in blob)
+        holds = [h for h in holds if _names(h["pc"], target, pcs)]
     if not holds:
         return 0
     h = holds[0]
     sys.stderr.write(f"Blocked {tool}: {core.short(h['pc'])} still has a reaction open ({h['id']}: {h.get('reaction') or 'reaction'} against "
                      f"{h['trigger']}). Ask the player if you haven't, and wait, however long it takes. When they answer: ledger_update "
-                     f"release={{\"id\": \"{h['id']}\", \"answer\": \"...\"}}, then apply the result.\n")
+                     f"release={{\"id\": \"{h['id']}\", \"used\": true or false, \"answer\": \"...\"}}, then apply the result.\n")
     return 2
 
 
@@ -187,7 +248,7 @@ def dice(payload: dict) -> int:
     if not session_campaign(payload) or "[dice-exempt:" in (given.get("dm_notes") or "").lower():
         return 0
     texts = [given.get("narrative") or ""] + narration.private_texts(given)
-    bad = dice_problems("\n".join(texts), rolled_numbers(payload) or set())
+    bad = dice_problems("\n".join(texts), rolled(payload))
     if not bad:
         return 0
     sys.stderr.write("Blocked by the dice check: " + "; ".join(bad) + ". Every number players see comes from a d20-mcp roll. Roll it now, or fix "
@@ -200,7 +261,7 @@ def stop(payload: dict) -> int:
     text = payload.get("last_assistant_message") or ""
     if not camp or not core.exists(camp) or is_party(camp) or not text:
         return 0
-    slips = dice_problems(text, rolled_numbers(payload) or set())
+    slips = dice_problems(text, rolled(payload))
     if narration.DC_RE.search(text):
         slips.append("a DC was shown; players never see DCs")
     if narration.BEAT_RE.search(text):
