@@ -37,7 +37,7 @@ To jump in:
 
 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/play.py" starter --pc Brannoch` (repeat `--pc` per player as `--pc "Teasel=Sam"`; `--pc none` when they make their own; `--data-dir <dir>` only if they want campaigns somewhere other than `dnd/`)
 
-It opts the project in and copies the adventure. Then go to 3 with `The Third Bell`. For the player's own character, call `create_character` once with everything (see `dnd-dm:new-campaign`, "Characters"), then give them a stake (`ledger_update stakes`) from the list in the adventure.
+It opts the project in and copies the adventure. Then go to 3 with `The Third Bell`. For the player's own character, call `create_character` once with everything (see `dnd-dm:new-campaign`, "Characters"), then tie them in with one `ledger_update`: `stakes` (someone of theirs among the taken, or their own name on the bell; ask in one line who they've come to Marrow Quay to find), a `goal` thread in the players' words, and `who` with a square on the harbour steps.
 
 ## 3. Load and begin
 

@@ -928,9 +928,12 @@ def bonuses(c: dict) -> str:
     new_rules = str(c.get("rules_version") or "2024") != "2014"
     out = [f"initiative {mod('dexterity') + (prof if new_rules and re.search(r'(^|[ :])alert($| )', feats) else 0):+d}"]
     for s in c.get("skill_proficiencies") or []:
-        ability = _SKILLS.get(str(s).lower())
+        low = str(s).lower()
+        ability = _SKILLS.get(low)
         if ability:
-            out.append(f"{s} {mod(ability) + prof * (2 if str(s).lower() in expert else 1):+d}")
+            extra = max(1, mod("wisdom")) if ("thaumaturge" in feats and low in ("arcana", "religion")
+                                              or "magician" in feats and low in ("arcana", "nature")) else 0
+            out.append(f"{s} {mod(ability) + prof * (2 if low in expert else 1) + extra:+d}")
     return ", ".join(out)
 
 

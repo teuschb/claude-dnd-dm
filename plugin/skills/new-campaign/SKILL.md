@@ -29,7 +29,7 @@ One `create_character` call does the whole sheet: species, class, background, an
 - `background_bonuses`: +2 and +1, or +1 to three, among the background's abilities,
 - `skills`: the class's picks, by name; `kit`: "A" or "B" for class and background gear; `spells` for casters.
 
-It equips them, sets HP and AC, and ends with `STILL OPEN: ...` for anything undecided. Settle those, and tell the player what they have in three lines, not a stat dump. SRD backgrounds are Acolyte, Criminal, Sage and Soldier; dress them up as anything.
+It equips them, sets HP and AC, and ends with `STILL OPEN: ...` for anything undecided. Settle those with `add_features`, `add_spell` and `update_character` (name them plainly, e.g. "Expertise: Stealth and Perception", so the sheet and the brief count them), and tell the player what they have in three lines, not a stat dump. SRD backgrounds are Acolyte, Criminal, Sage and Soldier; dress them up as anything.
 
 ## The secret plan
 
