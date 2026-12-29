@@ -12,6 +12,7 @@ Existing campaigns load and play as before.
 - **Dice check:** a message showing a roll that was never made is blocked.
 - **Untold scenes:** if time or the story moved and the reply says next to nothing, Claude is sent back to tell it.
 - A new custom campaign opens in about a minute; the rest of the plan is written while you play the first scene.
+- **Crossed posts:** an answer to a player who has just posted again is held back until the new post is read.
 - `watch_party.py` waits for posts; players see "DM is listening" while it runs.
 - Session start lists your campaigns.
 

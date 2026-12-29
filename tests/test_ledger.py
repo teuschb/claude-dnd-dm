@@ -277,6 +277,29 @@ class Wired(unittest.TestCase):
         self.assertEqual(self.hook("ledger_hooks.py", "stop", last_assistant_message="Your move.", stop_hook_active=True).stdout, "")
         self.assertEqual(self.hook("ledger_hooks.py", "stop", last_assistant_message="Edda stands over you with a lantern. " * 3).stdout, "")
 
+    def test_a_newer_post_stops_the_answer_to_the_old_one(self):
+        self.load()
+        core.save(self.camp, core.empty())
+        pid = core.characters(self.camp)[self.pc()]["id"]
+        (self.camp / "party").mkdir(exist_ok=True)
+        log = self.camp / "party" / "actions.jsonl"
+        old = {"id": "a1", "player_id": pid, "text": "I dive in", "status": "pending"}
+        rows = [old, {**old, "status": "processing"}]
+        log.write_text("\n".join(map(json.dumps, rows)))
+        def send(**given):
+            return self.hook("ledger_hooks.py", "crossed", tool_name=DM20 + "party_resolve_action", tool_input=given)
+        self.assertEqual(send(action_id="a1", narrative="Down you go.").returncode, 0)
+        rows.append({"id": "a2", "player_id": pid, "text": "I face the crab", "status": "pending"})
+        log.write_text("\n".join(map(json.dumps, rows)))
+        self.assertEqual(send(action_id="a1", narrative="").returncode, 0)  # clearing an old post is fine
+        blocked = send(action_id="zz", narrative="", private_messages=json.dumps({pid: "Down you go."}))
+        self.assertEqual(blocked.returncode, 2)
+        self.assertIn("I face the crab", blocked.stderr)
+        self.assertEqual(send(action_id="a1", narrative="Down you go.").returncode, 0)  # said once
+        out = self.hook("ledger_hooks.py", "pop", tool_response={"result": json.dumps({"action": rows[-1]})})
+        self.assertIn("CROSSED POSTS", out.stdout)
+        self.assertIn("I dive in", out.stdout)
+
     def test_campaign_is_filled_in(self):
         self.assertEqual(self.hook("ledger_hooks.py", "campaign", tool_input={"advance": "1h"}).returncode, 2)
         self.load()

@@ -22,7 +22,7 @@ The server runs inside this Claude Code session. When the session ends the page 
 
 ## Each pass
 
-1. `party_pop_action` until the queue is empty, reading everything before answering anything. Posts from different players about the same moment get one answer.
+1. `party_pop_action` until the queue is empty, reading everything before answering anything. Posts from different players about the same moment get one answer. People post again while you write: answer each player's newest post, from where their character is now, and never act out an older one it replaced.
 2. Resolve as in `dnd-dm:dm`, with one `ledger_update` for the pass. It also drives the players' map and journal, so keep `at` and `xy` current, and refresh `recap` when a chapter turns.
 3. Send with `party_resolve_action`. When one answer covers several posts, send it on the first, and only once that has gone through resolve the others with a blank narrative.
 4. Re-arm the watcher. Give the owner one line about what happened, without spoilers if they're also playing.
@@ -32,7 +32,7 @@ Act without asking for approval: people are waiting. Bring the owner only a real
 ## What players see
 
 - **Players can't see each other's posts.** Open each answer with what that character just did or said: their spoken line, or the action in a clause. Then the result. Don't retell the whole post; its author has just read it.
-- **Whispers:** a post sent as a whisper gets a private answer (`private_messages`, blank narrative). Use the same for a rules or sheet question, for anything only one character perceives, and for a character off on their own. When they come back and tell the others, narrate it for everyone.
+- **Whispers:** a post sent as a whisper gets a private answer (`private_messages`, blank narrative). Start with what happens: they wrote the post, so don't read it back to them. Use the same for a rules or sheet question, for anything only one character perceives, and for a character off on their own. When they come back and tell the others, narrate it for everyone.
 - Never use a private note for hints or tactics, and don't message someone who hasn't asked, except to put a decision to them that is really theirs.
 - Nothing internal: no DCs, ids, stat-block names. The hooks check for some of this before sending. If one blocks a message, fix the message; if it's wrong, `[lead-exempt: why]`, `[positions-exempt: why]`, `[words-exempt: why]` or `[dice-exempt: why]` in `dm_notes`.
 

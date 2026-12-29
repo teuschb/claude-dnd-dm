@@ -28,6 +28,12 @@
         "hooks": [
           {
             "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/ledger_hooks.py\" crossed",
+            "timeout": 10,
+            "statusMessage": "Checking for a newer post"
+          },
+          {
+            "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/check_resolve_leads.py\"",
             "timeout": 10,
             "statusMessage": "Checking the narrative leads with the player's action"
@@ -49,6 +55,12 @@
       {
         "matcher": "mcp__plugin_dnd-dm_dm20-protocol__party_push|mcp__dm20-protocol__party_push",
         "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/ledger_hooks.py\" crossed",
+            "timeout": 10,
+            "statusMessage": "Checking for a newer post"
+          },
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/check_narration_rules.py\"",

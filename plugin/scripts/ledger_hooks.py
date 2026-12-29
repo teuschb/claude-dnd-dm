@@ -164,6 +164,57 @@ def prompt(payload: dict) -> int:
     return 0
 
 
+def posts(camp: Path) -> dict[str, dict]:
+    """Party posts by id in the order they were sent, each with its latest status."""
+    found: dict[str, dict] = {}
+    try:
+        lines = (camp / "party" / "actions.jsonl").read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return found
+    for line in lines:
+        try:
+            rec = json.loads(line)
+            found[rec["id"]] = {**found.get(rec["id"], {}), **rec}
+        except (ValueError, KeyError, TypeError):
+            continue
+    return found
+
+
+def crossed(payload: dict) -> int:
+    """Someone being answered has posted again: the answer in hand is to the wrong post."""
+    camp, given = session_campaign(payload), payload.get("tool_input") or {}
+    if not camp:
+        return 0
+    led = core.load(camp) if core.exists(camp) else None
+    if led is None:
+        return 0
+    known, chars = posts(camp), core.characters(camp)
+    told = given.get("private_messages")
+    if isinstance(told, str):
+        try:
+            told = json.loads(told)
+        except ValueError:
+            told = {}
+    people = set(told) if isinstance(told, dict) else set()
+    now = known.get(given.get("action_id") or "")
+    if now and (given.get("narrative") or people):
+        people.add(now.get("player_id"))
+    ids = {c.get("id") for n, c in chars.items() if n in people} | people
+    asked = led.setdefault("crossed", [])
+    new = [r for r in known.values() if r.get("status") == "pending" and r.get("player_id") in ids and r["id"] not in asked]
+    if not new:
+        return 0
+    with core.locked(camp):
+        led = core.load(camp)
+        led["crossed"] = (led.get("crossed") or [])[-50:] + [r["id"] for r in new]
+        core.save(camp, led)
+    names = {c.get("id"): core.short(n) for n, c in chars.items()}
+    sys.stderr.write("Not sent: " + "; ".join(f'{names.get(r["player_id"], "a player")} has posted again: "{str(r.get("text", ""))[:300]}"' for r in new)
+                     + ". Pop it and answer what they want now. Where the two differ, the newest wins: whatever the older post started and nobody "
+                     "has been told yet didn't happen. If it changes nothing, send this again as it is.\n")
+    return 2
+
+
 def pop(payload: dict) -> int:
     camp = session_campaign(payload)
     if not camp or not core.exists(camp):
@@ -188,6 +239,12 @@ def pop(payload: dict) -> int:
         led = core.load(camp)
         core.exchange(led, who)
         out = core.brief(led, camp, action.get("text", ""), party=True)
+        earlier = [r for r in posts(camp).values() if r.get("status") == "processing" and r.get("player_id") == action.get("player_id")
+                   and r["id"] != action.get("id")]
+        if earlier:
+            out += ("\nCROSSED POSTS: this is " + core.short(who or "the same player") + "'s newest; you haven't answered \"" +
+                    "\", \"".join(str(r.get("text", ""))[:160] for r in earlier[-3:]) + "\". Give one answer to where they've got to now; "
+                    "where the posts differ, the newest wins. Resolve the older ones blank.")
         led["lint"] = []
         core.save(camp, led)
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse",
@@ -297,7 +354,7 @@ def roll(payload: dict) -> int:
     return 0
 
 
-MODES = {"prompt": prompt, "pop": pop, "campaign": campaign, "held": held, "dice": dice, "stop": stop, "roll": roll}
+MODES = {"prompt": prompt, "pop": pop, "campaign": campaign, "held": held, "dice": dice, "crossed": crossed, "stop": stop, "roll": roll}
 
 
 def main() -> int:
