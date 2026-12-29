@@ -69,7 +69,7 @@ plugin/
   reference/    monsters, magic items and player options, generated from the SRD
   templates/    files for a new campaign, rules corrections, gitignores
   rulebook_cache/   SRD 5.2 data, so lookups work offline
-tools/          build_starter.py (rebuilds the adventure; maintainers)
+tools/          build_starter.py (rebuilds the adventure), playtest/ (simulated games and blind judges); maintainers
 tests/          hooks, ledger, starter, and a real server load
 ```
 

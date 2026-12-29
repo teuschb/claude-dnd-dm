@@ -1,0 +1,35 @@
+const {chromium}=require('playwright');const fs=require('fs');(async()=>{const T=JSON.parse(fs.readFileSync('8101.txt'));const b=await chromium.launch();
+const cmd=o=>fs.appendFileSync('cmd8101.jsonl',JSON.stringify(o)+'\n');
+const c=await b.newContext({viewport:{width:320,height:640},hasTouch:true,isMobile:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>{if(m.type()=='error'&&!/40[0-9]|Failed to load/.test(m.text()))errs.push(m.text())});
+const ok=(n,v)=>console.log(v?'ok  ':'FAIL',n);const w=ms=>p.waitForTimeout(ms);const txt=s=>p.locator(s).innerText();
+await p.goto(`http://127.0.0.1:8101/play?token=${T.a}`);await w(1200);
+ok('no sideways scroll at 320',await p.evaluate(()=>document.documentElement.scrollWidth)==320);
+{const t=await p.evaluate(()=>[...document.querySelectorAll('.save-item')].map(e=>e.textContent).join('|')+'#'+[...document.querySelectorAll('.skill-item')].map(e=>e.textContent).join('|')+'#'+document.querySelectorAll('.feature-item').length);
+const [sv,sk,f]=t.split('#');ok('sheet: six saves, trained ones right',sv.split('|').length==6&&sv.includes('+5')&&sv.includes('CON'));ok('sheet: 18 skills, expertise doubled',sk.split('|').length==18&&/Stealth[A-Z]*\+5/.test(sk));ok('sheet: features listed',f=='2');if(!sk)console.log(t)}
+await p.fill('.action-bar__input','I shove the shelf\nonto the drain.');await p.click('.action-bar__send');await w(500);
+ok('own post shown once',await p.locator('.message--action',{hasText:'shove the shelf'}).count()==1);
+ok('box cleared',await p.inputValue('.action-bar__input')=='');
+cmd({narrative:'The shelf goes over. '+'Jars burst across the stones. '.repeat(60)});await w(700);
+ok('long reply shown from its top',await p.evaluate(()=>{const m=[...document.querySelectorAll('.message--narrative')].pop().getBoundingClientRect(),f=document.querySelector('.narrative-feed').getBoundingClientRect();return m.top>=f.top-5&&m.top<f.top+60}));
+await p.evaluate(()=>{document.querySelector('.narrative-feed').scrollTop=0});await w(100);
+cmd({narrative:'',private:{[await p.evaluate(()=>PARTY_CONFIG.playerId)]:'A cold hand is on your ankle.'}});await w(700);
+ok('jump button for a private note',/private note/.test(await txt('#jump')));await p.click('#jump');await w(200);
+ok('jump goes to it',await p.evaluate(()=>{const m=document.querySelectorAll('.message--private');const r=m[m.length-1].getBoundingClientRect();return r.top<600&&r.top>0}));
+cmd({turn:'Mirelle Vane',round:2});await w(1900);ok('turn passes live',/Mirelle Vane’s turn/.test(await txt('#turn')));
+ok('can still type off turn',await p.isEnabled('.action-bar__input'));
+ok('unseen foe masked',/Someone unseen/.test(await txt('#turn-order')) && !/Below/.test(await p.content()));
+cmd({hp:3});await w(1300);ok('hp live',/3\/28/.test(await txt('.hp-bar__text')));
+await p.fill('.action-bar__input','half a thought');
+await p.evaluate(()=>{const f=document.querySelector('.narrative-feed');f.scrollTop=f.scrollHeight});await w(200);
+await p.click('.tab-bar__btn[data-tab="map"]');cmd({narrative:'Second beat while you looked at the map.'});await w(600);
+ok('dot on Story',await p.locator('.tab-bar__btn.has-news[data-tab="game"]').count()==1);
+await p.click('.map-tok--foe >> nth=0');ok('picked foe highlighted',await p.locator('.map-who .is-picked').count()==1);
+await p.reload();await w(1300);
+ok('draft survives reload',await p.inputValue('.action-bar__input')=='half a thought');
+ok('own posts replayed once',await p.locator('.message--action',{hasText:'shove the shelf'}).count()==1);
+ok('unread line before the new beat',await p.evaluate(()=>{const l=document.querySelector('.new-line');return l&&/Second beat/.test(l.nextElementSibling.innerText)}));
+const order=await p.evaluate(()=>[...document.querySelectorAll('.message')].map(m=>m.innerText.split('\n').pop().slice(0,24)));console.log(order.join(' | '));
+await p.screenshot({path:'e2e.png'});
+ok('table needs a token',(await (await fetch('http://127.0.0.1:8101/table')).status)==401);
+const t=await (await fetch(`http://127.0.0.1:8101/table?token=${T.b}`)).json();ok("others' whispers and text not leaked",!JSON.stringify(t).includes('shove'));
+console.log('errors',errs);await b.close()})()
