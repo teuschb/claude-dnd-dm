@@ -1,6 +1,6 @@
 {
   "Brannoch Hale": {
-    "id": "NAkq37zh",
+    "id": "v7mwTi3o",
     "name": "Brannoch Hale",
     "player_name": null,
     "classes": [
@@ -70,10 +70,12 @@
       "STR",
       "CON"
     ],
-    "tool_proficiencies": [],
+    "tool_proficiencies": [
+      "Dice Set"
+    ],
     "inventory": [
       {
-        "id": "AFg37C9Z",
+        "id": "rPxPvBZs",
         "name": "Flail",
         "description": null,
         "quantity": 1,
@@ -89,7 +91,7 @@
         }
       },
       {
-        "id": "ypqjVF8W",
+        "id": "SM6jPTDU",
         "name": "Javelin",
         "description": null,
         "quantity": 8,
@@ -108,7 +110,7 @@
         }
       },
       {
-        "id": "ejukqRep",
+        "id": "yGdjaaoe",
         "name": "Dungeoneer's Pack",
         "description": null,
         "quantity": 1,
@@ -118,7 +120,7 @@
         "properties": {}
       },
       {
-        "id": "kjZKHyBH",
+        "id": "byqFYpmk",
         "name": "Spear",
         "description": null,
         "quantity": 1,
@@ -138,7 +140,7 @@
         }
       },
       {
-        "id": "fN9PJkjG",
+        "id": "3auiLny5",
         "name": "Shortbow",
         "description": null,
         "quantity": 1,
@@ -159,7 +161,7 @@
         }
       },
       {
-        "id": "hUcGu8XT",
+        "id": "LHbvVaap",
         "name": "Arrows",
         "description": null,
         "quantity": 20,
@@ -169,7 +171,7 @@
         "properties": {}
       },
       {
-        "id": "wqRrb7wR",
+        "id": "ALVBGLyU",
         "name": "Healer's Kit",
         "description": null,
         "quantity": 1,
@@ -179,7 +181,7 @@
         "properties": {}
       },
       {
-        "id": "PWmcAi3u",
+        "id": "BwXXmwqb",
         "name": "Quiver",
         "description": null,
         "quantity": 1,
@@ -189,7 +191,7 @@
         "properties": {}
       },
       {
-        "id": "p9A6f3Vr",
+        "id": "uzcEyJwA",
         "name": "Traveler's Clothes",
         "description": null,
         "quantity": 1,
@@ -199,7 +201,7 @@
         "properties": {}
       },
       {
-        "id": "J5e88VEn",
+        "id": "iS972Gaz",
         "name": "Gold Pieces",
         "description": null,
         "quantity": 18,
@@ -209,8 +211,8 @@
         "properties": {}
       },
       {
-        "id": "KBriFvqc",
-        "name": "Dice, bone, slightly unfair",
+        "id": "bntfmmmM",
+        "name": "Dice Set (bone, slightly unfair)",
         "description": null,
         "quantity": 1,
         "weight": null,
@@ -221,7 +223,7 @@
     ],
     "equipment": {
       "weapon_main": {
-        "id": "ZfuefXgD",
+        "id": "yEkboHN5",
         "name": "Greatsword",
         "description": null,
         "quantity": 1,
@@ -242,7 +244,7 @@
       },
       "weapon_off": null,
       "armor": {
-        "id": "EQvo7Ges",
+        "id": "666wvhAM",
         "name": "Chain Mail",
         "description": null,
         "quantity": 1,
@@ -308,7 +310,7 @@
       {
         "name": "Stonecunning",
         "source": "Dwarf",
-        "description": "As a Bonus Action, you gain Tremorsense with a range of 60 feet for 10 minutes. You must be on a stone surface or touching a stone surface to use this Tremorsense. The stone can be natural or worked.\nYou can use this Bonus Action a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.",
+        "description": "Bonus Action: Tremorsense 60 ft. for 10 minutes while on stone. Proficiency Bonus (2) uses per Long Rest.",
         "level_gained": 1,
         "uses_max": null,
         "uses_used": 0,
@@ -400,11 +402,11 @@
     "inspiration": false,
     "notes": "",
     "creation_rolls": null,
-    "created_at": "2026-12-29T22:40:40.514953",
-    "updated_at": "2026-12-29T22:40:40.788551"
+    "created_at": "2026-12-29T22:51:46.520589",
+    "updated_at": "2026-12-29T22:51:46.832111"
   },
   "Teasel Underbough": {
-    "id": "FHYpd5ZG",
+    "id": "jvUtwcpi",
     "name": "Teasel Underbough",
     "player_name": null,
     "classes": [
@@ -481,7 +483,7 @@
     ],
     "inventory": [
       {
-        "id": "GF6upD3Q",
+        "id": "ojrwyVBK",
         "name": "Dagger",
         "description": null,
         "quantity": 4,
@@ -502,7 +504,7 @@
         }
       },
       {
-        "id": "e5DNDsMW",
+        "id": "QH9zWgHd",
         "name": "Shortbow",
         "description": null,
         "quantity": 1,
@@ -523,7 +525,7 @@
         }
       },
       {
-        "id": "M2QmqTj3",
+        "id": "LsWnq2ZU",
         "name": "Arrows",
         "description": null,
         "quantity": 20,
@@ -533,7 +535,7 @@
         "properties": {}
       },
       {
-        "id": "tzMjRhBa",
+        "id": "wTsGCmEj",
         "name": "Quiver",
         "description": null,
         "quantity": 1,
@@ -543,7 +545,7 @@
         "properties": {}
       },
       {
-        "id": "Q8wTN5VQ",
+        "id": "qDAjhBPt",
         "name": "Thieves' Tools",
         "description": null,
         "quantity": 2,
@@ -553,7 +555,7 @@
         "properties": {}
       },
       {
-        "id": "CiXjtfVe",
+        "id": "K25fRHZ3",
         "name": "Burglar's Pack",
         "description": null,
         "quantity": 1,
@@ -563,7 +565,7 @@
         "properties": {}
       },
       {
-        "id": "8yg7tR9v",
+        "id": "YFkb8ExV",
         "name": "Crowbar",
         "description": null,
         "quantity": 1,
@@ -573,7 +575,7 @@
         "properties": {}
       },
       {
-        "id": "Pn9fRWMh",
+        "id": "zSN4eP5V",
         "name": "Pouch",
         "description": null,
         "quantity": 2,
@@ -583,7 +585,7 @@
         "properties": {}
       },
       {
-        "id": "9LtCYsSa",
+        "id": "kwUBDdCX",
         "name": "Traveler's Clothes",
         "description": null,
         "quantity": 1,
@@ -593,7 +595,7 @@
         "properties": {}
       },
       {
-        "id": "MyeiXsPG",
+        "id": "cegMqk7Y",
         "name": "Gold Pieces",
         "description": null,
         "quantity": 24,
@@ -605,7 +607,7 @@
     ],
     "equipment": {
       "weapon_main": {
-        "id": "4CDErGum",
+        "id": "ePsJA24z",
         "name": "Shortsword",
         "description": null,
         "quantity": 1,
@@ -626,7 +628,7 @@
       },
       "weapon_off": null,
       "armor": {
-        "id": "NQxwsmV3",
+        "id": "8wdH4VNi",
         "name": "Leather Armor",
         "description": null,
         "quantity": 1,
@@ -784,11 +786,11 @@
     "inspiration": false,
     "notes": "",
     "creation_rolls": null,
-    "created_at": "2026-12-29T22:40:40.530968",
-    "updated_at": "2026-12-29T22:40:40.530973"
+    "created_at": "2026-12-29T22:51:46.535627",
+    "updated_at": "2026-12-29T22:51:46.535633"
   },
   "Sister Ione Marsh": {
-    "id": "MAQR3x5Q",
+    "id": "TKseF7as",
     "name": "Sister Ione Marsh",
     "player_name": null,
     "classes": [
@@ -863,7 +865,7 @@
     ],
     "inventory": [
       {
-        "id": "BSN59Ka3",
+        "id": "Fhno3gPw",
         "name": "Holy Symbol",
         "description": null,
         "quantity": 2,
@@ -873,7 +875,7 @@
         "properties": {}
       },
       {
-        "id": "wJGq5tow",
+        "id": "9BuTgpvt",
         "name": "Priest's Pack",
         "description": null,
         "quantity": 1,
@@ -883,7 +885,7 @@
         "properties": {}
       },
       {
-        "id": "r7A8Ag5j",
+        "id": "5H8BF5dX",
         "name": "Calligrapher's Supplies",
         "description": null,
         "quantity": 1,
@@ -893,7 +895,7 @@
         "properties": {}
       },
       {
-        "id": "GBLy6WnC",
+        "id": "RSbF94PV",
         "name": "Book",
         "description": null,
         "quantity": 1,
@@ -903,7 +905,7 @@
         "properties": {}
       },
       {
-        "id": "zjHJ8NBP",
+        "id": "2ZyJWsyX",
         "name": "Parchment",
         "description": null,
         "quantity": 10,
@@ -913,7 +915,7 @@
         "properties": {}
       },
       {
-        "id": "XB8CHB4v",
+        "id": "3pDPho5t",
         "name": "Robe",
         "description": null,
         "quantity": 1,
@@ -923,7 +925,7 @@
         "properties": {}
       },
       {
-        "id": "42i6FXs6",
+        "id": "NMx6at8R",
         "name": "Gold Pieces",
         "description": null,
         "quantity": 15,
@@ -935,7 +937,7 @@
     ],
     "equipment": {
       "weapon_main": {
-        "id": "zAFm2tTM",
+        "id": "ihyEq9s4",
         "name": "Mace",
         "description": null,
         "quantity": 1,
@@ -952,7 +954,7 @@
       },
       "weapon_off": null,
       "armor": {
-        "id": "iNSjPzEm",
+        "id": "jcLQMVJX",
         "name": "Chain Shirt",
         "description": null,
         "quantity": 1,
@@ -969,7 +971,7 @@
         }
       },
       "shield": {
-        "id": "ao2eQsuD",
+        "id": "jNdbRE4o",
         "name": "Shield",
         "description": null,
         "quantity": 1,
@@ -992,7 +994,7 @@
     "spell_slots_used": {},
     "spells_known": [
       {
-        "id": "HmPdmoiz",
+        "id": "QqmVUFh8",
         "name": "Guidance",
         "level": 0,
         "school": "Divination",
@@ -1008,7 +1010,7 @@
         "prepared": true
       },
       {
-        "id": "Wnd5KSGX",
+        "id": "ikMNwPa7",
         "name": "Sacred Flame",
         "level": 0,
         "school": "Evocation",
@@ -1024,7 +1026,7 @@
         "prepared": true
       },
       {
-        "id": "3BCBEzto",
+        "id": "xbYa8dtg",
         "name": "Thaumaturgy",
         "level": 0,
         "school": "Transmutation",
@@ -1039,7 +1041,7 @@
         "prepared": true
       },
       {
-        "id": "VTB28jKX",
+        "id": "qd4ki4Mp",
         "name": "Light",
         "level": 0,
         "school": "Evocation",
@@ -1055,7 +1057,7 @@
         "prepared": true
       },
       {
-        "id": "8pp8z2hm",
+        "id": "EvCAorhz",
         "name": "Spare the Dying",
         "level": 0,
         "school": "Necromancy",
@@ -1071,7 +1073,7 @@
         "prepared": true
       },
       {
-        "id": "BiyJSGn2",
+        "id": "GyKqyosZ",
         "name": "Mending",
         "level": 0,
         "school": "Transmutation",
@@ -1088,7 +1090,7 @@
         "prepared": true
       },
       {
-        "id": "eWu4hLCk",
+        "id": "5QTDrWr5",
         "name": "Bless",
         "level": 1,
         "school": "Enchantment",
@@ -1105,7 +1107,7 @@
         "prepared": true
       },
       {
-        "id": "KAdR2D6G",
+        "id": "XRGV3zKd",
         "name": "Cure Wounds",
         "level": 1,
         "school": "Abjuration",
@@ -1121,7 +1123,7 @@
         "prepared": true
       },
       {
-        "id": "RudFYj3S",
+        "id": "GN29Z6g8",
         "name": "Healing Word",
         "level": 1,
         "school": "Abjuration",
@@ -1136,7 +1138,7 @@
         "prepared": true
       },
       {
-        "id": "aktyL6mn",
+        "id": "TDA2e7SB",
         "name": "Shield of Faith",
         "level": 1,
         "school": "Abjuration",
@@ -1153,7 +1155,7 @@
         "prepared": true
       },
       {
-        "id": "Sgr3eZov",
+        "id": "v3QB7zHK",
         "name": "Sanctuary",
         "level": 1,
         "school": "Abjuration",
@@ -1274,11 +1276,11 @@
     "inspiration": false,
     "notes": "",
     "creation_rolls": null,
-    "created_at": "2026-12-29T22:40:40.556959",
-    "updated_at": "2026-12-29T22:40:40.556963"
+    "created_at": "2026-12-29T22:51:46.563401",
+    "updated_at": "2026-12-29T22:51:46.563406"
   },
   "Cael Verrin": {
-    "id": "KGCdNnQ8",
+    "id": "AhMUxfYk",
     "name": "Cael Verrin",
     "player_name": null,
     "classes": [
@@ -1355,7 +1357,7 @@
     ],
     "inventory": [
       {
-        "id": "5kYSVKvT",
+        "id": "kXGh9f29",
         "name": "Dagger",
         "description": null,
         "quantity": 1,
@@ -1376,7 +1378,7 @@
         }
       },
       {
-        "id": "Xuby5Njo",
+        "id": "hvrRgjqv",
         "name": "Quarterstaff",
         "description": null,
         "quantity": 2,
@@ -1395,7 +1397,7 @@
         }
       },
       {
-        "id": "JiYNkV67",
+        "id": "PTdpDnUH",
         "name": "Robe",
         "description": null,
         "quantity": 2,
@@ -1405,7 +1407,7 @@
         "properties": {}
       },
       {
-        "id": "9DNZ8y8Z",
+        "id": "sYX7ngNY",
         "name": "Spellbook",
         "description": null,
         "quantity": 1,
@@ -1415,7 +1417,7 @@
         "properties": {}
       },
       {
-        "id": "pqfoCRBv",
+        "id": "qKuc57pC",
         "name": "Scholar's Pack",
         "description": null,
         "quantity": 1,
@@ -1425,7 +1427,7 @@
         "properties": {}
       },
       {
-        "id": "6sqFdDgq",
+        "id": "6F3MaDJf",
         "name": "Calligrapher's Supplies",
         "description": null,
         "quantity": 1,
@@ -1435,7 +1437,7 @@
         "properties": {}
       },
       {
-        "id": "fe3SkAdi",
+        "id": "ZfdXANtU",
         "name": "Book",
         "description": null,
         "quantity": 1,
@@ -1445,7 +1447,7 @@
         "properties": {}
       },
       {
-        "id": "HGUuMUZU",
+        "id": "eKRfaVQM",
         "name": "Parchment",
         "description": null,
         "quantity": 8,
@@ -1455,7 +1457,7 @@
         "properties": {}
       },
       {
-        "id": "hpsTgUn6",
+        "id": "dnh6ovpo",
         "name": "Gold Pieces",
         "description": null,
         "quantity": 13,
@@ -1467,7 +1469,7 @@
     ],
     "equipment": {
       "weapon_main": {
-        "id": "5kYSVKvTe",
+        "id": "kXGh9f29e",
         "name": "Dagger",
         "description": null,
         "quantity": 1,
@@ -1498,7 +1500,7 @@
     "spell_slots_used": {},
     "spells_known": [
       {
-        "id": "LFyNPVBK",
+        "id": "yUvwk9CX",
         "name": "Light",
         "level": 0,
         "school": "Evocation",
@@ -1514,7 +1516,7 @@
         "prepared": true
       },
       {
-        "id": "wiRSdA4X",
+        "id": "n3S9HFkz",
         "name": "Mage Hand",
         "level": 0,
         "school": "Conjuration",
@@ -1530,7 +1532,7 @@
         "prepared": true
       },
       {
-        "id": "qJziS4ZU",
+        "id": "6tZqnovJ",
         "name": "Ray of Frost",
         "level": 0,
         "school": "Evocation",
@@ -1546,7 +1548,7 @@
         "prepared": true
       },
       {
-        "id": "jteNPvXq",
+        "id": "WBXv4Y9o",
         "name": "Fire Bolt",
         "level": 0,
         "school": "Evocation",
@@ -1562,7 +1564,7 @@
         "prepared": true
       },
       {
-        "id": "pxjmSMB4",
+        "id": "qGCpeKMR",
         "name": "Minor Illusion",
         "level": 0,
         "school": "Illusion",
@@ -1578,7 +1580,7 @@
         "prepared": true
       },
       {
-        "id": "CS4r5DWG",
+        "id": "kDbwzY6C",
         "name": "Prestidigitation",
         "level": 0,
         "school": "Transmutation",
@@ -1594,7 +1596,7 @@
         "prepared": true
       },
       {
-        "id": "7Zhwubhf",
+        "id": "CPiRWWuR",
         "name": "Detect Magic",
         "level": 1,
         "school": "Divination",
@@ -1607,10 +1609,10 @@
         ],
         "description": "For the duration, you sense the presence of magical effects within 30 feet of yourself. If you sense such effects, you can take the Magic action to see a faint aura around any visible creature or object in the area that bears the magic, and if an effect was created by a spell, you learn the spell's school of magic.\nThe spell is blocked by 1 foot of stone, dirt, or wood; 1 inch of metal; or a thin sheet of lead.",
         "material_components": null,
-        "prepared": true
+        "prepared": false
       },
       {
-        "id": "pvuAmS2w",
+        "id": "Kxg6URpK",
         "name": "Mage Armor",
         "level": 1,
         "school": "Abjuration",
@@ -1627,7 +1629,7 @@
         "prepared": true
       },
       {
-        "id": "rMzmLAzf",
+        "id": "q8Cnit9k",
         "name": "Magic Missile",
         "level": 1,
         "school": "Evocation",
@@ -1643,7 +1645,7 @@
         "prepared": true
       },
       {
-        "id": "DQXz7Mku",
+        "id": "6ozs9er4",
         "name": "Shield",
         "level": 1,
         "school": "Abjuration",
@@ -1659,7 +1661,7 @@
         "prepared": true
       },
       {
-        "id": "Zt6PwUPo",
+        "id": "nVu2XfPU",
         "name": "Sleep",
         "level": 1,
         "school": "Enchantment",
@@ -1676,7 +1678,7 @@
         "prepared": true
       },
       {
-        "id": "A34bZPhZ",
+        "id": "8dsqukBt",
         "name": "Feather Fall",
         "level": 1,
         "school": "Transmutation",
@@ -1689,10 +1691,10 @@
         ],
         "description": "Choose up to five falling creatures within range. A falling creature's rate of descent slows to 60 feet per round until the spell ends. If a creature lands before the spell ends, the creature takes no damage from the fall, and the spell ends for that creature.",
         "material_components": "a small feather or piece of down",
-        "prepared": true
+        "prepared": false
       },
       {
-        "id": "8CoA5tFT",
+        "id": "MNLCoTmX",
         "name": "Find Familiar",
         "level": 1,
         "school": "Conjuration",
@@ -1846,7 +1848,7 @@
     "inspiration": false,
     "notes": "",
     "creation_rolls": null,
-    "created_at": "2026-12-29T22:40:40.609067",
-    "updated_at": "2026-12-29T22:40:40.609073"
+    "created_at": "2026-12-29T22:51:46.604231",
+    "updated_at": "2026-12-29T22:51:47.093319"
   }
 }

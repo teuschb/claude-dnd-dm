@@ -75,11 +75,13 @@ def feat(name, source, text):
 
 
 call("update_character", name_or_id="Brannoch Hale", armor_class=17, add_features=json.dumps([
+    feat("Stonecunning", "Dwarf", "Bonus Action: Tremorsense 60 ft. for 10 minutes while on stone. Proficiency Bonus (2) uses per Long Rest."),
     feat("Fighting Style: Defense", "Fighter", "+1 AC while wearing armor (counted in his AC of 17)."),
     feat("Mastery: Greatsword (Graze)", "Fighter", "On a miss, deal Strength modifier (3) slashing damage anyway."),
     feat("Mastery: Flail (Sap)", "Fighter", "A target hit has Disadvantage on its next attack roll before your next turn."),
     feat("Mastery: Javelin (Slow)", "Fighter", "A target hit and damaged has its Speed reduced by 10 feet until your next turn.")]))
-call("add_item_to_character", character_name_or_id="Brannoch Hale", item_name="Dice, bone, slightly unfair", item_type="misc")
+call("update_character", name_or_id="Brannoch Hale", add_tool_proficiencies=json.dumps(["Dice Set"]))
+call("add_item_to_character", character_name_or_id="Brannoch Hale", item_name="Dice Set (bone, slightly unfair)", item_type="misc")
 call("update_character", name_or_id="Teasel Underbough", add_features=json.dumps([
     feat("Expertise: Stealth and Sleight of Hand", "Rogue", "Double proficiency bonus (+4): Stealth +7, Sleight of Hand +7."),
     feat("Mastery: Shortsword (Vex)", "Rogue", "After a hit that deals damage, Advantage on your next attack against that target before the end of your next turn."),
@@ -93,12 +95,17 @@ call("update_character", name_or_id="Cael Verrin", add_skill_proficiencies=json.
     feat("Magic Initiate (Wizard)", "Sage", "Fire Bolt and Minor Illusion, plus Find Familiar: once per Long Rest without a slot, or with one."),
     feat("Spellbook", "Wizard", "Detect Magic, Feather Fall, Mage Armor, Magic Missile, Shield, Sleep. Four are prepared each day: Mage Armor, Magic Missile, Shield, Sleep today. Detect Magic can be cast as a ritual from the book.")]))
 
+cael = m.storage.get_character("Cael Verrin")  # in the book, not prepared today
+for spell in cael.spells_known:
+    spell.prepared = spell.name not in ("Detect Magic", "Feather Fall")
+m.storage.update_character(cael.id, spells_known=cael.spells_known)
+
 NPCS = [
-    ("Pim Sallow", "A boy of nine (he/him) with wet sleeves who counts things out loud.", "Has seen three people walk into the sea (Orla Hale, Posy Underbough, Father Aldous) and told no one, because nobody asked. Will follow the characters if told not to.", "Human", "netmaker's son", "Harbour steps", "friendly"),
+    ("Pim Sallow", "A boy of nine (he/him) with wet sleeves who counts things out loud.", "Has watched all five walk into the sea from his window (Orla Hale, Finch Tarrow, Father Aldous, Lis Verrin, Posy Underbough) and told no one, because nobody asked. Will follow the characters if told not to.", "Human", "netmaker's son", "Harbour steps", "friendly"),
     ("Jory Sallow", "Pim's father (he/him), a big quiet netmaker.", "Called on day 1. Remembers a woman's voice counting, and 'a room under the salt, and all of them breathing'. Will go again the next night the bell calls his name unless SALLOW is struck off or he can't hear.", "Human", "netmaker", "Harbour steps", "neutral"),
     ("Edda Roake", "The harbourmaster (she/her), fifties, brisk, a child's scarf under her coat.", "Raised the bell ten nights ago because a voice in the fog promised her drowned son Wil back. Paid the divers forty gold herself. Knows people are being taken; tells herself they'll be returned with him. Has NOT seen the seventh name, ROAKE, under the barnacles. Obvious questions: 'The bell guides the boats.' 'People leave towns.' About Wil: 'He's coming home.'", "Human", "harbourmaster", "Harbour tower", "neutral"),
     ("Corm Tarrow", "The night watchman (he/him), thirty, a lantern he holds too tight.", "Strikes two at 22:00 and hears three, with the rope still in his hand. His brother Finch was taken. Edda told him to say nothing. Has seen a light behind the salt-works grate at low water. Kindness opens him; threats make him stammer and lie. Guard statistics.", "Human", "night watchman", "Harbour tower", "neutral"),
-    ("Nan Verrin", "The net-mender (she/her), eighty, deaf as a post and delighted by company.", "Knows the founders' rhyme and will recite it to anyone who writes the question down or lets her read their lips. Being deaf, she never feels the bell. Remembers her grandmother washing chapel mud out of her skirts the night they sank it.", "Human", "net-mender", "The Dry Dog", "friendly"),
+    ("Nan Verrin", "The net-mender (she/her), eighty, deaf as a post and delighted by company.", "A Verrin by marriage. Knows the founders' rhyme and six of the names (the seventh was hacked off the stone and nobody would say why) and will recite it to anyone who writes the question down or lets her read their lips. Being deaf, she never feels the bell. Remembers her husband's grandmother washing chapel mud out of her skirts the night they sank it.", "Human", "net-mender", "The Dry Dog", "friendly"),
     ("Barrow", "Nan's mastiff (he). Sneezes.", "Mastiff statistics. Growls at the salt works and will track a sleeper from a piece of clothing.", "Mastiff", "dog", "The Dry Dog", "friendly"),
     ("Mother Skerry", "A patient voice in the fog.", "Sea Hag statistics, 52 HP; loses 7 for each sleeper woken. She kept the storms off for ninety years and was never paid. She keeps the letter of any bargain. She lied once: Wil Roake drowned and she doesn't have him. She'll admit it if asked in so many words.", "Sea hag", "creditor", "The Salt Room", "hostile"),
 ]
@@ -107,7 +114,7 @@ for n, desc, bio, race, job, loc, att in NPCS:
 
 PLACES = [
     ("Harbour steps", "landing", "Twenty worn steps from the square down into the harbour. A lamp on a bracket, mooring rings, a skiff.", ["mooring rope coiled at the top", "oil lamp on an iron bracket", "skiff with a boathook"], "High water at 10:00 and 22:00, low at 04:00 and 16:00."),
-    ("The Dry Dog", "inn", "The inn on the square. Chowder, low beams, and a wall where people pin what the missing left behind.", ["the wall of the missing", "founders' stone in the square outside, seven worn names"], "Rooms 5 sp. Nan Verrin has the corner by the fire."),
+    ("The Dry Dog", "inn", "The inn on the square. Chowder, low beams, and a wall where people pin what the missing left behind.", ["the wall of the missing", "founders' stone in the square outside: six worn names, a seventh hacked out"], "Rooms 5 sp. Nan Verrin has the corner by the fire."),
     ("Harbour tower", "tower", "The harbourmaster's office below, forty steps, and the bell above.", ["the bell, seven names round its lip", "Edda's account book", "a small coat on a hook"], "South side of the square. Locked at night (DC 12). Striking off a name wakes that sleeper."),
     ("The salt works", "works", "White heaps, a boarded pump-house, and a cellar with a grate in its floor.", ["brine pool", "sluice wheel", "wet footprints that go in and don't come out"], "Half a mile west along the shore. The grate is clear at 04:00 and 16:00 for two hours."),
     ("The Salt Room", "cave", "A pale cave under the salt works, with a black pool.", ["seven shelves of salt", "a chair"], "DM only until found. Floods to the shoulder at high water."),
@@ -136,15 +143,15 @@ core.update(led, {
             {"name": "Drowned Hand", "side": "foe", "at": "under the water beyond Jory", "xy": [5, 7], "hidden": True}],
     "pressures": [
         {"name": "tide", "every": "1d", "first": "day 2 22:00", "steps": [
-            "22:00, high water, the third stroke: Jory Sallow gets up again if he can hear it and SALLOW is still on the bell. If he's safe, Corm Tarrow walks off the tower stair instead, eyes open.",
+            "22:00, high water, the third stroke: Jory Sallow gets up again if he can hear it and SALLOW is still on the bell. If he's safe, the seventh name is called instead: Edda Roake comes down the tower stair in her nightshirt, a child's coat in her arms, smiling.",
             "22:00, spring tide: the harbour goes flat and silent, the shelves in the Salt Room empty, and seven shells are left on the harbour steps."]},
         {"name": "office", "every": "6h", "first": "day 2 09:00", "steps": [
             "A notice in Edda Roake's hand on every door in the square: curfew at the tenth hour, and the tower closed for repairs.",
             "Two dockhands are following the characters, badly. One of them apologises.",
             "Edda comes to them in person, alone, wearing the child's scarf. She offers fifty gold to be on the morning boat, and she can't quite meet anyone's eye.",
-            "New chain on the tower door, and Corm is no longer on it. Edda has taken the watch herself."]},
+            "New chain on the tower door, and Corm is no longer on it. Edda has taken the watch herself. (If Edda was called and lost: Corm has, and he's shaking.)"]},
         {"name": "low", "every": "12h", "first": "day 2 04:00", "steps": [
-            "Low water, for two hours: the cellar grate at the salt works stands clear, and someone sees a light behind it.",
+            "Low water, 04:00 for two hours: the cellar grate at the salt works stands clear, and someone sees a light behind it.",
             "Low water again, two hours: the grate is clear, and there is singing, very faint, in sevens.",
             "Low water: the grate is clear. Barrow won't go near it.",
             "The last low water before the spring tide. Two hours."]}],
@@ -155,7 +162,7 @@ core.update(led, {
         {"about": ["Edda Roake"], "kind": "knows", "text": "Edda knows the bell takes people and believes her son Wil will be given back for it."},
         {"about": ["Nan Verrin"], "kind": "detail", "text": "Deaf: speech gets nowhere unless she can see lips or read it. She answers at full volume."},
         {"about": ["Corm Tarrow", "third bell"], "kind": "knows", "text": "Corm strikes two and hears a third with the rope still in his hand. Seen a light behind the salt-works grate at low water. Told to keep quiet."},
-        {"about": ["bell", "names", "founders"], "kind": "detail", "text": "The seven: HALE, TARROW, MARSH (half chiselled off), VERRIN, UNDERBOUGH, SALLOW, and ROAKE under barnacles."}],
+        {"about": ["bell", "names", "founders"], "kind": "detail", "text": "On the bell: HALE, TARROW, MARSH (half chiselled off), VERRIN, UNDERBOUGH, SALLOW, and ROAKE under barnacles. The founders' stone and Nan give only six; players learn the seventh from the bell itself, or when Edda is called."}],
     "recap": "Marrow Quay, a harbour town in the fog. Ten nights ago the harbourmaster hung an old bell in the tower. People have been going missing since.",
 })
 (OUT / "campaign" / core.LEDGER).write_text(json.dumps(led, indent=1, ensure_ascii=False) + "\n")

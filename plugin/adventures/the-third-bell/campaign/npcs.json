@@ -1,9 +1,9 @@
 {
   "Pim Sallow": {
-    "id": "2uoig5cK",
+    "id": "MffpREkX",
     "name": "Pim Sallow",
     "description": "A boy of nine (he/him) with wet sleeves who counts things out loud.",
-    "bio": "Has seen three people walk into the sea (Orla Hale, Posy Underbough, Father Aldous) and told no one, because nobody asked. Will follow the characters if told not to.",
+    "bio": "Has watched all five walk into the sea from his window (Orla Hale, Finch Tarrow, Father Aldous, Lis Verrin, Posy Underbough) and told no one, because nobody asked. Will follow the characters if told not to.",
     "race": "Human",
     "occupation": "netmaker's son",
     "location": "Harbour steps",
@@ -13,7 +13,7 @@
     "relationships": {}
   },
   "Jory Sallow": {
-    "id": "XGMRcFS9",
+    "id": "cWsbJwKT",
     "name": "Jory Sallow",
     "description": "Pim's father (he/him), a big quiet netmaker.",
     "bio": "Called on day 1. Remembers a woman's voice counting, and 'a room under the salt, and all of them breathing'. Will go again the next night the bell calls his name unless SALLOW is struck off or he can't hear.",
@@ -26,7 +26,7 @@
     "relationships": {}
   },
   "Edda Roake": {
-    "id": "6BgExmD6",
+    "id": "mvZeZWmk",
     "name": "Edda Roake",
     "description": "The harbourmaster (she/her), fifties, brisk, a child's scarf under her coat.",
     "bio": "Raised the bell ten nights ago because a voice in the fog promised her drowned son Wil back. Paid the divers forty gold herself. Knows people are being taken; tells herself they'll be returned with him. Has NOT seen the seventh name, ROAKE, under the barnacles. Obvious questions: 'The bell guides the boats.' 'People leave towns.' About Wil: 'He's coming home.'",
@@ -39,7 +39,7 @@
     "relationships": {}
   },
   "Corm Tarrow": {
-    "id": "Eahz2qdj",
+    "id": "8WRnqp7x",
     "name": "Corm Tarrow",
     "description": "The night watchman (he/him), thirty, a lantern he holds too tight.",
     "bio": "Strikes two at 22:00 and hears three, with the rope still in his hand. His brother Finch was taken. Edda told him to say nothing. Has seen a light behind the salt-works grate at low water. Kindness opens him; threats make him stammer and lie. Guard statistics.",
@@ -52,10 +52,10 @@
     "relationships": {}
   },
   "Nan Verrin": {
-    "id": "j6M9AKC3",
+    "id": "vhdXWnBG",
     "name": "Nan Verrin",
     "description": "The net-mender (she/her), eighty, deaf as a post and delighted by company.",
-    "bio": "Knows the founders' rhyme and will recite it to anyone who writes the question down or lets her read their lips. Being deaf, she never feels the bell. Remembers her grandmother washing chapel mud out of her skirts the night they sank it.",
+    "bio": "A Verrin by marriage. Knows the founders' rhyme and six of the names (the seventh was hacked off the stone and nobody would say why) and will recite it to anyone who writes the question down or lets her read their lips. Being deaf, she never feels the bell. Remembers her husband's grandmother washing chapel mud out of her skirts the night they sank it.",
     "race": "Human",
     "occupation": "net-mender",
     "location": "The Dry Dog",
@@ -65,7 +65,7 @@
     "relationships": {}
   },
   "Barrow": {
-    "id": "2jhPycSW",
+    "id": "yhitUKE9",
     "name": "Barrow",
     "description": "Nan's mastiff (he). Sneezes.",
     "bio": "Mastiff statistics. Growls at the salt works and will track a sleeper from a piece of clothing.",
@@ -78,7 +78,7 @@
     "relationships": {}
   },
   "Mother Skerry": {
-    "id": "x84hWZZ8",
+    "id": "PuBJTVUD",
     "name": "Mother Skerry",
     "description": "A patient voice in the fog.",
     "bio": "Sea Hag statistics, 52 HP; loses 7 for each sleeper woken. She kept the storms off for ninety years and was never paid. She keeps the letter of any bargain. She lied once: Wil Roake drowned and she doesn't have him. She'll admit it if asked in so many words.",

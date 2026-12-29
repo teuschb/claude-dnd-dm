@@ -1,6 +1,6 @@
 {
   "Harbour steps": {
-    "id": "fXYi7i9Y",
+    "id": "MpywQf66",
     "name": "Harbour steps",
     "location_type": "landing",
     "description": "Twenty worn steps from the square down into the harbour. A lamp on a bracket, mooring rings, a skiff.",
@@ -16,7 +16,7 @@
     "notes": "High water at 10:00 and 22:00, low at 04:00 and 16:00."
   },
   "The Dry Dog": {
-    "id": "68UjHpWr",
+    "id": "cuoEGHdv",
     "name": "The Dry Dog",
     "location_type": "inn",
     "description": "The inn on the square. Chowder, low beams, and a wall where people pin what the missing left behind.",
@@ -24,14 +24,14 @@
     "government": null,
     "notable_features": [
       "the wall of the missing",
-      "founders' stone in the square outside, seven worn names"
+      "founders' stone in the square outside: six worn names, a seventh hacked out"
     ],
     "npcs": [],
     "connections": [],
     "notes": "Rooms 5 sp. Nan Verrin has the corner by the fire."
   },
   "Harbour tower": {
-    "id": "feU5L7KX",
+    "id": "sj5FK93A",
     "name": "Harbour tower",
     "location_type": "tower",
     "description": "The harbourmaster's office below, forty steps, and the bell above.",
@@ -47,7 +47,7 @@
     "notes": "South side of the square. Locked at night (DC 12). Striking off a name wakes that sleeper."
   },
   "The salt works": {
-    "id": "Tf8HU5tb",
+    "id": "4xUVEjzh",
     "name": "The salt works",
     "location_type": "works",
     "description": "White heaps, a boarded pump-house, and a cellar with a grate in its floor.",
@@ -63,7 +63,7 @@
     "notes": "Half a mile west along the shore. The grate is clear at 04:00 and 16:00 for two hours."
   },
   "The Salt Room": {
-    "id": "DJ5xdfT2",
+    "id": "QDDuQP5L",
     "name": "The Salt Room",
     "location_type": "cave",
     "description": "A pale cave under the salt works, with a black pool.",
@@ -78,7 +78,7 @@
     "notes": "DM only until found. Floods to the shoulder at high water."
   },
   "The drowned chapel": {
-    "id": "ZxwoVSSc",
+    "id": "ogv68EBz",
     "name": "The drowned chapel",
     "location_type": "ruin",
     "description": "A roofless chapel out on the mud, reachable at low water.",

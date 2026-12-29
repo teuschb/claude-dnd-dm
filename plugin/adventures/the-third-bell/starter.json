@@ -13,7 +13,7 @@
       "stake": "Father Aldous Marsh raised her and gave her his name. His last letter said something was wrong with the new bell. He started chiselling MARSH off it and was called before he finished.",
       "goal": "Find Father Aldous Marsh, who stopped answering letters.", "at": "at the top of the harbour steps", "xy": [4, 0]},
     "Cael Verrin": {"who": "elf wizard; a name on the bell is his",
-      "stake": "VERRIN is one of the seven names, and he dreams of someone counting. His cousin Lis is already asleep in the Salt Room. Deaf old Nan Verrin is his great-aunt and has been waiting for someone to ask her.",
+      "stake": "VERRIN is one of the seven names, and he dreams of someone counting. His cousin Lis is already asleep in the Salt Room. Deaf old Nan Verrin married into the family (his great-aunt, by marriage) and has been waiting for someone to ask her.",
       "goal": "Learn why Cael Verrin dreams of someone counting to seven.", "at": "by the net racks at the top of the steps", "xy": [1, 1]}
   }
 }

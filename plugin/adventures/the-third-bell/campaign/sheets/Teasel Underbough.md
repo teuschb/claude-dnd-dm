@@ -1,8 +1,8 @@
 ---
 # System
-dm20_id: FHYpd5ZG
-dm20_version: 24
-dm20_last_sync: "2026-12-29T22:40:42"
+dm20_id: jvUtwcpi
+dm20_version: 26
+dm20_last_sync: "2026-12-29T22:51:48"
 
 # Identity
 name: Teasel Underbough
@@ -49,7 +49,7 @@ spells_known: []
 # Equipment
 equipment:
   weapon_main:
-    id: 4CDErGum
+    id: ePsJA24z
     name: Shortsword
     description: null
     quantity: 1
@@ -66,7 +66,7 @@ equipment:
       category: Martial Melee
   weapon_off: null
   armor:
-    id: NQxwsmV3
+    id: 8wdH4VNi
     name: Leather Armor
     description: null
     quantity: 1
@@ -80,7 +80,7 @@ equipment:
         dex_bonus: true
   shield: null
 inventory:
-- id: GF6upD3Q
+- id: ojrwyVBK
   name: Dagger
   description: null
   quantity: 4
@@ -96,7 +96,7 @@ inventory:
     range:
       normal: 5
     category: Simple Melee
-- id: e5DNDsMW
+- id: QH9zWgHd
   name: Shortbow
   description: null
   quantity: 1
@@ -112,7 +112,7 @@ inventory:
       normal: 80
       long: 320
     category: Simple Ranged
-- id: M2QmqTj3
+- id: LsWnq2ZU
   name: Arrows
   description: null
   quantity: 20
@@ -120,7 +120,7 @@ inventory:
   value: null
   item_type: ammunition
   properties: {}
-- id: tzMjRhBa
+- id: wTsGCmEj
   name: Quiver
   description: null
   quantity: 1
@@ -128,7 +128,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: Q8wTN5VQ
+- id: qDAjhBPt
   name: Thieves' Tools
   description: null
   quantity: 2
@@ -136,7 +136,7 @@ inventory:
   value: null
   item_type: tool
   properties: {}
-- id: CiXjtfVe
+- id: K25fRHZ3
   name: Burglar's Pack
   description: null
   quantity: 1
@@ -144,7 +144,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: 8yg7tR9v
+- id: YFkb8ExV
   name: Crowbar
   description: null
   quantity: 1
@@ -152,7 +152,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: Pn9fRWMh
+- id: zSN4eP5V
   name: Pouch
   description: null
   quantity: 2
@@ -160,7 +160,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: 9LtCYsSa
+- id: kwUBDdCX
   name: Traveler's Clothes
   description: null
   quantity: 1
@@ -168,7 +168,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: MyeiXsPG
+- id: cegMqk7Y
   name: Gold Pieces
   description: null
   quantity: 24

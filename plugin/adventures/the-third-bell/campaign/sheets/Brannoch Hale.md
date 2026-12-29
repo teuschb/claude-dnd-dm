@@ -1,8 +1,8 @@
 ---
 # System
-dm20_id: NAkq37zh
-dm20_version: 25
-dm20_last_sync: "2026-12-29T22:40:42"
+dm20_id: v7mwTi3o
+dm20_version: 27
+dm20_last_sync: "2026-12-29T22:51:48"
 
 # Identity
 name: Brannoch Hale
@@ -37,7 +37,7 @@ inspiration: false
 # Proficiencies
 skill_proficiencies: [Athletics, Intimidation, Perception, Survival]
 saving_throw_proficiencies: [STR, CON]
-tool_proficiencies: []
+tool_proficiencies: [Dice Set]
 languages: []
 
 # Spellcasting
@@ -49,7 +49,7 @@ spells_known: []
 # Equipment
 equipment:
   weapon_main:
-    id: ZfuefXgD
+    id: yEkboHN5
     name: Greatsword
     description: null
     quantity: 1
@@ -66,7 +66,7 @@ equipment:
       category: Martial Melee
   weapon_off: null
   armor:
-    id: EQvo7Ges
+    id: 666wvhAM
     name: Chain Mail
     description: null
     quantity: 1
@@ -81,7 +81,7 @@ equipment:
         max_bonus: 0
   shield: null
 inventory:
-- id: AFg37C9Z
+- id: rPxPvBZs
   name: Flail
   description: null
   quantity: 1
@@ -93,7 +93,7 @@ inventory:
     range:
       normal: 5
     category: Martial Melee
-- id: ypqjVF8W
+- id: SM6jPTDU
   name: Javelin
   description: null
   quantity: 8
@@ -107,7 +107,7 @@ inventory:
     range:
       normal: 5
     category: Simple Melee
-- id: ejukqRep
+- id: yGdjaaoe
   name: Dungeoneer's Pack
   description: null
   quantity: 1
@@ -115,7 +115,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: kjZKHyBH
+- id: byqFYpmk
   name: Spear
   description: null
   quantity: 1
@@ -130,7 +130,7 @@ inventory:
     range:
       normal: 5
     category: Simple Melee
-- id: fN9PJkjG
+- id: 3auiLny5
   name: Shortbow
   description: null
   quantity: 1
@@ -146,7 +146,7 @@ inventory:
       normal: 80
       long: 320
     category: Simple Ranged
-- id: hUcGu8XT
+- id: LHbvVaap
   name: Arrows
   description: null
   quantity: 20
@@ -154,7 +154,7 @@ inventory:
   value: null
   item_type: ammunition
   properties: {}
-- id: wqRrb7wR
+- id: ALVBGLyU
   name: Healer's Kit
   description: null
   quantity: 1
@@ -162,7 +162,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: PWmcAi3u
+- id: BwXXmwqb
   name: Quiver
   description: null
   quantity: 1
@@ -170,7 +170,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: p9A6f3Vr
+- id: uzcEyJwA
   name: Traveler's Clothes
   description: null
   quantity: 1
@@ -178,7 +178,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: J5e88VEn
+- id: iS972Gaz
   name: Gold Pieces
   description: null
   quantity: 18
@@ -186,8 +186,8 @@ inventory:
   value: 1 gp
   item_type: currency
   properties: {}
-- id: KBriFvqc
-  name: Dice, bone, slightly unfair
+- id: bntfmmmM
+  name: Dice Set (bone, slightly unfair)
   description: null
   quantity: 1
   weight: null
@@ -226,12 +226,8 @@ features:
   short_rest_regain: null
 - name: Stonecunning
   source: Dwarf
-  description: 'As a Bonus Action, you gain Tremorsense with a range of 60 feet for
-    10 minutes. You must be on a stone surface or touching a stone surface to use
-    this Tremorsense. The stone can be natural or worked.
-
-    You can use this Bonus Action a number of times equal to your Proficiency Bonus,
-    and you regain all expended uses when you finish a Long Rest.'
+  description: 'Bonus Action: Tremorsense 60 ft. for 10 minutes while on stone. Proficiency
+    Bonus (2) uses per Long Rest.'
   level_gained: 1
   uses_max: null
   uses_used: 0
@@ -348,6 +344,8 @@ creation_rolls: null
 
 **Skills:** Athletics, Intimidation, Perception, Survival
 
+**Tools:** Dice Set
+
 ## Equipment
 
 - **Weapon Main:** Greatsword
@@ -367,14 +365,14 @@ creation_rolls: null
 | Quiver | 1 | misc | 1.0 lb | — |
 | Traveler's Clothes | 1 | misc | 4.0 lb | — |
 | Gold Pieces | 18 | currency | — | 1 gp |
-| Dice, bone, slightly unfair | 1 | misc | — | — |
+| Dice Set (bone, slightly unfair) | 1 | misc | — | — |
 
 ## Features & Traits
 
 - **Darkvision (120 ft.)** (*Dwarf*) — You have Darkvision with a range of 120 feet.
 - **Dwarven Resilience** (*Dwarf*) — You have Resistance to Poison damage. You also have Advantage on saving throws y...
 - **Dwarven Toughness** (*Dwarf*) — Your Hit Point maximum increases by 1, and it increases by 1 again whenever you ...
-- **Stonecunning** (*Dwarf*) — As a Bonus Action, you gain Tremorsense with a range of 60 feet for 10 minutes. ...
+- **Stonecunning** (*Dwarf*) — Bonus Action: Tremorsense 60 ft. for 10 minutes while on stone. Proficiency Bonu...
 - **Origin Feat: Savage Attacker** (*Soldier*) — Origin Feat
 Once per turn on a weapon hit, roll the weapon's damage dice twice a...
 - **Fighting Style** (*Fighter 1*) — Gain a Fighting Style feat of your choice (Defense recommended); replaceable wit...

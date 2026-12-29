@@ -1,8 +1,8 @@
 ---
 # System
-dm20_id: KGCdNnQ8
-dm20_version: 22
-dm20_last_sync: "2026-12-29T22:40:42"
+dm20_id: AhMUxfYk
+dm20_version: 24
+dm20_last_sync: "2026-12-29T22:51:48"
 
 # Identity
 name: Cael Verrin
@@ -45,7 +45,7 @@ spellcasting_ability: intelligence
 spell_slots: {'1': 2}
 spell_slots_used: {}
 spells_known:
-- id: LFyNPVBK
+- id: yUvwk9CX
   name: Light
   level: 0
   school: Evocation
@@ -64,7 +64,7 @@ spells_known:
     you cast it again.'
   material_components: a firefly or phosphorescent moss
   prepared: true
-- id: wiRSdA4X
+- id: n3S9HFkz
   name: Mage Hand
   level: 0
   school: Conjuration
@@ -88,7 +88,7 @@ spells_known:
     The hand can''t attack, activate magic items, or carry more than 10 pounds.'
   material_components: null
   prepared: true
-- id: qJziS4ZU
+- id: 6tZqnovJ
   name: Ray of Frost
   level: 0
   school: Evocation
@@ -103,7 +103,7 @@ spells_known:
     damage, and its Speed is reduced by 10 feet until the start of your next turn.
   material_components: null
   prepared: true
-- id: jteNPvXq
+- id: WBXv4Y9o
   name: Fire Bolt
   level: 0
   school: Evocation
@@ -119,7 +119,7 @@ spells_known:
     worn or carried.
   material_components: null
   prepared: true
-- id: pxjmSMB4
+- id: qGCpeKMR
   name: Minor Illusion
   level: 0
   school: Illusion
@@ -149,7 +149,7 @@ spells_known:
     image reveals it to be an illusion, since things can pass through it.'
   material_components: a bit of fleece
   prepared: true
-- id: CS4r5DWG
+- id: kDbwzY6C
   name: Prestidigitation
   level: 0
   school: Transmutation
@@ -183,7 +183,7 @@ spells_known:
     no damage and has no monetary worth.'
   material_components: null
   prepared: true
-- id: 7Zhwubhf
+- id: CPiRWWuR
   name: Detect Magic
   level: 1
   school: Divination
@@ -202,8 +202,8 @@ spells_known:
     The spell is blocked by 1 foot of stone, dirt, or wood; 1 inch of metal; or a
     thin sheet of lead.'
   material_components: null
-  prepared: true
-- id: pvuAmS2w
+  prepared: false
+- id: Kxg6URpK
   name: Mage Armor
   level: 1
   school: Abjuration
@@ -219,7 +219,7 @@ spells_known:
     early if the target dons armor.
   material_components: a piece of cured leather
   prepared: true
-- id: rMzmLAzf
+- id: q8Cnit9k
   name: Magic Missile
   level: 1
   school: Evocation
@@ -235,7 +235,7 @@ spells_known:
     them to hit one creature or several.
   material_components: null
   prepared: true
-- id: DQXz7Mku
+- id: 6ozs9er4
   name: Shield
   level: 1
   school: Abjuration
@@ -251,7 +251,7 @@ spells_known:
     attack, and you take no damage from Magic Missile.
   material_components: null
   prepared: true
-- id: Zt6PwUPo
+- id: nVu2XfPU
   name: Sleep
   level: 1
   school: Enchantment
@@ -273,7 +273,7 @@ spells_known:
     condition automatically succeed on saves against this spell.'
   material_components: a pinch of sand or rose petals
   prepared: true
-- id: A34bZPhZ
+- id: 8dsqukBt
   name: Feather Fall
   level: 1
   school: Transmutation
@@ -289,8 +289,8 @@ spells_known:
     lands before the spell ends, the creature takes no damage from the fall, and the
     spell ends for that creature.
   material_components: a small feather or piece of down
-  prepared: true
-- id: 8CoA5tFT
+  prepared: false
+- id: MNLCoTmX
   name: Find Familiar
   level: 1
   school: Conjuration
@@ -338,7 +338,7 @@ spells_known:
 # Equipment
 equipment:
   weapon_main:
-    id: 5kYSVKvTe
+    id: kXGh9f29e
     name: Dagger
     description: null
     quantity: 1
@@ -358,7 +358,7 @@ equipment:
   armor: null
   shield: null
 inventory:
-- id: 5kYSVKvT
+- id: kXGh9f29
   name: Dagger
   description: null
   quantity: 1
@@ -374,7 +374,7 @@ inventory:
     range:
       normal: 5
     category: Simple Melee
-- id: Xuby5Njo
+- id: hvrRgjqv
   name: Quarterstaff
   description: null
   quantity: 2
@@ -388,7 +388,7 @@ inventory:
     range:
       normal: 5
     category: Simple Melee
-- id: JiYNkV67
+- id: PTdpDnUH
   name: Robe
   description: null
   quantity: 2
@@ -396,7 +396,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: 9DNZ8y8Z
+- id: sYX7ngNY
   name: Spellbook
   description: null
   quantity: 1
@@ -404,7 +404,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: pqfoCRBv
+- id: qKuc57pC
   name: Scholar's Pack
   description: null
   quantity: 1
@@ -412,7 +412,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: 6sqFdDgq
+- id: 6F3MaDJf
   name: Calligrapher's Supplies
   description: null
   quantity: 1
@@ -420,7 +420,7 @@ inventory:
   value: null
   item_type: tool
   properties: {}
-- id: fe3SkAdi
+- id: ZfdXANtU
   name: Book
   description: null
   quantity: 1
@@ -428,7 +428,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: HGUuMUZU
+- id: eKRfaVQM
   name: Parchment
   description: null
   quantity: 8
@@ -436,7 +436,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: hpsTgUn6
+- id: dnh6ovpo
   name: Gold Pieces
   description: null
   quantity: 13
@@ -755,8 +755,8 @@ creation_rolls: null
 | Minor Illusion | Cantrip | Illusion | Yes |
 | Prestidigitation | Cantrip | Transmutation | Yes |
 | Ray of Frost | Cantrip | Evocation | Yes |
-| Detect Magic | 1 | Divination | Yes |
-| Feather Fall | 1 | Transmutation | Yes |
+| Detect Magic | 1 | Divination | No |
+| Feather Fall | 1 | Transmutation | No |
 | Find Familiar | 1 | Conjuration | Yes |
 | Mage Armor | 1 | Abjuration | Yes |
 | Magic Missile | 1 | Evocation | Yes |

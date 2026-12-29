@@ -82,7 +82,7 @@
    "id": "p1",
    "name": "tide",
    "steps": [
-    "22:00, high water, the third stroke: Jory Sallow gets up again if he can hear it and SALLOW is still on the bell. If he's safe, Corm Tarrow walks off the tower stair instead, eyes open.",
+    "22:00, high water, the third stroke: Jory Sallow gets up again if he can hear it and SALLOW is still on the bell. If he's safe, the seventh name is called instead: Edda Roake comes down the tower stair in her nightshirt, a child's coat in her arms, smiling.",
     "22:00, spring tide: the harbour goes flat and silent, the shelves in the Salt Room empty, and seven shells are left on the harbour steps."
    ],
    "at": 0,
@@ -97,7 +97,7 @@
     "A notice in Edda Roake's hand on every door in the square: curfew at the tenth hour, and the tower closed for repairs.",
     "Two dockhands are following the characters, badly. One of them apologises.",
     "Edda comes to them in person, alone, wearing the child's scarf. She offers fifty gold to be on the morning boat, and she can't quite meet anyone's eye.",
-    "New chain on the tower door, and Corm is no longer on it. Edda has taken the watch herself."
+    "New chain on the tower door, and Corm is no longer on it. Edda has taken the watch herself. (If Edda was called and lost: Corm has, and he's shaking.)"
    ],
    "at": 0,
    "every": 360,
@@ -108,7 +108,7 @@
    "id": "p3",
    "name": "low",
    "steps": [
-    "Low water, for two hours: the cellar grate at the salt works stands clear, and someone sees a light behind it.",
+    "Low water, 04:00 for two hours: the cellar grate at the salt works stands clear, and someone sees a light behind it.",
     "Low water again, two hours: the grate is clear, and there is singing, very faint, in sevens.",
     "Low water: the grate is clear. Barrow won't go near it.",
     "The last low water before the spring tide. Two hours."
@@ -190,7 +190,7 @@
     "names",
     "founders"
    ],
-   "text": "The seven: HALE, TARROW, MARSH (half chiselled off), VERRIN, UNDERBOUGH, SALLOW, and ROAKE under barnacles.",
+   "text": "On the bell: HALE, TARROW, MARSH (half chiselled off), VERRIN, UNDERBOUGH, SALLOW, and ROAKE under barnacles. The founders' stone and Nan give only six; players learn the seventh from the bell itself, or when Edda is called.",
    "kind": "detail",
    "public": false,
    "at": 1320
