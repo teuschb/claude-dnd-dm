@@ -711,7 +711,12 @@ def update(led: dict, args: dict, campaign: Path | None = None) -> list[str]:
         led["facts"].append({"id": _new_id(led, "f"), "about": about, "text": str(f["text"]), "kind": kind,
                              "public": public, "at": led["now"]})
     each("facts", fact)
-    each("forget", lambda ref: led["facts"].remove(_find(led["facts"], ref, "fact")))
+
+    def forget(ref) -> None:
+        gone = _find(led["facts"], ref, "fact")
+        led["facts"].remove(gone)
+        led["forgotten"] = [*(led.get("forgotten") or []), gone][-300:]   # out of the brief, still found by ledger_read
+    each("forget", forget)
 
     if args.get("stakes"):
         for pc, text in _asdict(args["stakes"], "stakes").items():
@@ -1046,8 +1051,12 @@ def recall(led: dict, campaign: Path, about: str) -> str:
 
     def hit(*texts) -> bool:
         return bool(ws & set(words(" ".join(str(t) for t in texts))))
-    out = [f"- {f['id']} ({f['kind']}, {fmt_time(f['at'])}) {', '.join(f['about'])}: {f['text']}"
-           for f in led["facts"] if hit(*f["about"], f["text"])]
+    def lines(facts, most, tag=""):
+        """The newest that match, in order, saying how many older ones there are."""
+        found = [f for f in facts if hit(*f["about"], f["text"])]
+        rows = [f"- {f['id']} ({tag}{f['kind']}, {fmt_time(f['at'])}) {', '.join(f['about'])}: {f['text']}" for f in found[-most:]]
+        return ([f"- ({len(found) - most} older {tag}facts match too; ask about something narrower)"] if len(found) > most else []) + rows
+    out = lines(led["facts"], 24)
     out += [f"- {t['id']} open {t['kind']}: {t['text']}{_dm(t)}" for t in led["threads"] if hit(t["text"], t.get("dm"), t.get("who"))]
     out += [f"- closed {t['kind']}: {t['text']} -> {t.get('how') or 'done'}" for t in led.get("closed", []) if hit(t["text"], t.get("how"))]
     for n, r in npcs(campaign).items():
@@ -1062,7 +1071,8 @@ def recall(led: dict, campaign: Path, about: str) -> str:
         for para in re.split(r"\n\s*\n|(?<=[.!?])\s+(?=[A-Z])", summary):
             if hit(para) and len(out) < 40:
                 out.append(f"- {path.stem}: {_clip(para, 260)}")
-    return "\n".join(out[:40]) or f"Nothing on file about '{about}'. If you establish something now, file it as a fact."
+    out = out[:40] + lines(led.get("forgotten") or [], 8, "tidied away, ")
+    return "\n".join(out) or f"Nothing on file about '{about}'. If you establish something now, file it as a fact."
 
 
 # --------------------------------------------------------------- public view

@@ -15,7 +15,7 @@ Existing campaigns load and play as before.
 - **Crossed posts:** an answer to a player who has just posted again is held back until the new post is read.
 - **Starting the ledger in a campaign already under way:** Claude files tonight's scene, tells you what it thinks your character knows and owes so you can correct it, and `worldkeeper` files the rest from the campaign notes while you play.
 - **Shared posts:** in new party campaigns, players whose characters are together read each other's posts on their page, so answers needn't repeat them. Whispers, a hidden character's posts and anything said while apart are never shown. Off in existing campaigns: `{"show_posts": true}` in `party/settings.json` turns it on for posts made from then on.
-- **Long campaigns:** the brief puts what's due and what touches the scene first and says how much it left out, marks positions that haven't been updated lately, and says when nothing is moving off screen. `ledger_read` about "everything" lists the whole ledger for a tidy-up; a fact can be corrected by its id.
+- **Long campaigns:** the brief puts what's due and what touches the scene first and says how much it left out, marks positions that haven't been updated lately, and says when nothing is moving off screen. `ledger_read` about "everything" lists the whole ledger for a tidy-up; a fact can be corrected by its id. `worldkeeper` tidies a crowded ledger when a session ends; what it takes out can still be looked up.
 - `watch_party.py` waits for posts; players see "DM is listening" while it runs.
 - Session start lists your campaigns.
 

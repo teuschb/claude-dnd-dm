@@ -232,6 +232,16 @@ class LongCampaign(unittest.TestCase):
         self.assertIn("never seen the ring", out)
         self.assertIn("Trivia 39", out)
 
+    def test_a_lookup_keeps_the_newest_and_finds_what_was_tidied_away(self):
+        led = core.empty()
+        core.update(led, {"facts": [{"about": ["Edda"], "text": f"Edda note {i:02d}"} for i in range(60)]})
+        core.update(led, {"forget": [led["facts"][0]["id"]]})
+        out = core.recall(led, Path("/nowhere"), "Edda")
+        self.assertIn("Edda note 59", out)
+        self.assertIn("35 older facts", out)
+        self.assertRegex(out, "tidied away.*Edda note 00")
+        self.assertNotIn("note 00", core.brief({**led, "who": {"Edda": {"side": "other"}}}))
+
     def test_a_fact_can_be_put_right(self):
         led = core.empty()
         core.update(led, {"facts": [{"about": ["Edda"], "text": "Edda is sixty"}]})
