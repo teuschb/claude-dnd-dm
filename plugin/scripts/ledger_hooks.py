@@ -390,6 +390,8 @@ def handed_over(text: str, led: dict, camp: Path) -> list[str]:
             if "you" in said:
                 continue
             hits = [n for n in names if (core.name_keys(n) - ours) & said]
+            if asked is _ASKED[1]:   # "Corm, you're up" speaks to Corm; "It reaches for Corm, what do you do?" doesn't
+                hits = [n for n in hits if said <= {*core.words(n), "and", "the", "ok", "okay", "so", "now", "then"}]
             others = set().union(*(core.name_keys(n) for n in names)) if names else set()
             if hits and not (ours - others) & said:   # "Posy Underbough" is Posy even when the player is an Underbough too
                 out += [core.call(led, n) for n in hits[:1]]
