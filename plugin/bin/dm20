@@ -21,6 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import dnd_paths  # noqa: E402
 import dnd_setup  # noqa: E402
+import guard_active_campaign  # noqa: E402
 
 DM20_PIN = "ee618b61881e4ee7db19cf77bda3236ca7a02e25"
 DM20_SRC = f"git+https://github.com/teuschb/dm20-protocol@{DM20_PIN}"
@@ -67,6 +68,10 @@ def main() -> None:
                 log(f"seeded SRD cache: {n} files written into {data / 'rulebook_cache'}")
         except OSError as exc:  # a seeding problem must not stop the server
             log(f"cache seeding failed: {exc}")
+        try:  # lets the guard hook notice a mid-session reconnect
+            guard_active_campaign.record_server_start()
+        except Exception as exc:
+            log(f"could not record the server start: {exc}")
         mode = "project"
     else:
         data = dnd_paths.idle_dir()
