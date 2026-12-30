@@ -223,6 +223,15 @@ class LongCampaign(unittest.TestCase):
         self.assertIn("last updated 9 exchanges ago", out)
         self.assertIn("Old rumour number 3", core.recall(led, Path("/nowhere"), "everything"))
 
+    def test_what_people_know_outlives_newer_trivia(self):
+        led = core.empty()
+        led["who"] = {"Edda": {"side": "other", "at": "here"}}
+        core.update(led, {"facts": [{"about": ["Edda"], "text": "She has never seen the ring", "kind": "doesnt_know"}] +
+                          [{"about": ["Edda"], "text": f"Trivia {i}"} for i in range(40)]})
+        out = core.brief(led)
+        self.assertIn("never seen the ring", out)
+        self.assertIn("Trivia 39", out)
+
     def test_a_fact_can_be_put_right(self):
         led = core.empty()
         core.update(led, {"facts": [{"about": ["Edda"], "text": "Edda is sixty"}]})

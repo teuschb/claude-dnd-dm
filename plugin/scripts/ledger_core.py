@@ -850,7 +850,8 @@ def _clip(text: str, n: int) -> str:
 
 
 def relevant_facts(led: dict, text: str = "") -> list[dict]:
-    """Facts about whoever is in the scene or named in the text; newest first within the ones named."""
+    """Facts about whoever is in the scene or named in the text. Among equals, the two newest first, then what people
+    know, said, agreed and ruled, then plain details: in a long campaign those are what gets contradicted."""
     ws = set(words(text))
     here = list(led["who"])
     place_words = set(words(led["scene"].get("place", "")))
@@ -866,7 +867,8 @@ def relevant_facts(led: dict, text: str = "") -> list[dict]:
                 score = max(score, 1)
         if score:
             scored.append((-score, -i, f))
-    return [f for _, _, f in sorted(scored, key=lambda s: s[:2])]
+    fresh = {i for _, i, _ in sorted(scored, key=lambda s: s[1])[:2]}
+    return [f for _, _, f in sorted(scored, key=lambda s: (s[0], s[1] not in fresh, s[2]["kind"] == "detail", s[1]))]
 
 
 def pronouns_on_record(campaign: Path | None, name: str) -> str:
