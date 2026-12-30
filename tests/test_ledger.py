@@ -363,6 +363,34 @@ class Wired(unittest.TestCase):
         self.hook("ledger_hooks.py", "prompt", prompt="on again")
         self.assertIn("block", said("Athletics: 12 + 5 = 17."))
 
+    def test_the_player_is_not_asked_to_play_someone_else(self):
+        self.load()
+        me = self.pc()
+        first = me.split()[0]
+        led = core.empty()
+        led["who"] = {me: {"side": "pc"}, "Corm Tarrow": {"side": "ally"}, "Posy " + me.split()[-1]: {"side": "ally"}}
+        core.save(self.camp, led)
+        scene = " The yard is dark and quiet, and somebody is coming up the stair with a lamp."
+        def solo(text, **more):
+            return self.hook("ledger_hooks.py", "stop", last_assistant_message=text + scene, **more).stdout
+        for bad in ("What does Corm do?", "What does **Corm Tarrow** do next?", "**Corm, you're up.**", "It's Corm's turn. What does he do?",
+                    "Posy: what do you do?", f"What does Posy {me.split()[-1]} say?"):
+            self.assertIn("is yours", solo(bad), bad)
+            self.assertEqual(solo(bad, stop_hook_active=True), "")
+        for fine in (f"What does {first} do?", "What do you do?", "What do you and Corm do?", '"What does Corm do?" she asks.', "It reaches for Corm, what do you do?",
+                     "What does Corm want from you?", f"**{first}, you're up.**", "Corm's turn: he swings and misses."):
+            self.assertEqual(solo(fine), "", fine)
+        def party(text):
+            return self.hook("ledger_hooks.py", "dice", tool_name=DM20 + "party_push", tool_input={"narrative": text})
+        self.assertEqual(party("What does Corm do?").returncode, 2)
+        self.assertEqual(party(f"What does {first} do?").returncode, 0)
+        self.assertIn("You decide for everyone else", core.brief(core.load(self.camp), self.camp))
+        led = core.load(self.camp)
+        core.update(led, {"who": [{"name": "Corm Tarrow", "player_runs": True}]}, self.camp)
+        core.save(self.camp, led)
+        self.assertEqual(solo("What does Corm do?"), "")
+        self.assertEqual(party("What does Corm do?").returncode, 0)
+
     def test_a_newer_post_stops_the_answer_to_the_old_one(self):
         self.load()
         core.save(self.camp, core.empty())

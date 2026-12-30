@@ -46,6 +46,8 @@ UPDATE_PROPS = {
                            "Give it in a fight; distances are then computed for you."},
                     "side": {"type": "string", "enum": list(core.SIDES)}, "doing": S,
                     "pronouns": {**S, "description": "he/him, she/her, they/them: once, when someone first appears. Kept from then on."},
+                    "player_runs": {"type": "boolean", "description": "Only for someone who isn't a player's character: the player has said they decide "
+                                    "what this one does (a familiar, a hireling). Kept until set false."},
                     "place": {**S, "description": "Only when they are NOT in the scene with the others: where they are instead. Empty when they rejoin."},
                     "hidden": {"type": "boolean", "description": "Players don't know they're here. On a PC: the other players can't see where they are (sneaking off, a whisper)."}}, ["name"]),
                "Everyone whose position was set or changed, PCs included."),

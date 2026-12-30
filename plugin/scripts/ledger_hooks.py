@@ -366,12 +366,50 @@ def held(payload: dict) -> int:
     return 2
 
 
+_ASKED = [
+    re.compile(r"\bwhat\s+(?:does|do|will)\s+([^?.!\n]{2,60}?)\s+(?:do|say|try)(?:\s+(?:next|now|first|instead|then|about it))?\s*\?", re.I),
+    re.compile(r"(?:^|[.!?\n]\s*)([A-Z][^,:.!?\n]{1,40}?)\s*[,:]\s*(?i:what do you (?:do|say)|(?:it's |it is )?your turn|you're up|you are up)\b", re.M),
+    re.compile(r"\b([A-Z][^,:.!?\n]{1,40}?)'s (?:turn|move|go)[.:,]?\s+(?i:what (?:does|will) (?:he|she|it|they) do)\b"),
+]
+
+
+def handed_over(text: str, led: dict, camp: Path) -> list[str]:
+    """People who are the DM's to play, but whose next move the message asks the player for."""
+    text = (text or "").replace("*", "").replace("_", "").replace("\u2019", "'")
+    text = re.sub(r'"[^"\n]*"|\u201c[^\u201d\n]*\u201d', '""', text)   # what people in the story ask each other is fine
+    pcs = core.player_characters(led, camp)
+    if not pcs:
+        return []
+    ours = set().union(*(core.name_keys(n) for n in [*pcs, *(led.get("player_runs") or [])]))
+    names = [n for n in dict.fromkeys([*led["who"], *core.npcs(camp), *(led.get("pronouns") or {})])
+             if n not in pcs and n not in (led.get("player_runs") or [])]
+    out = []
+    for asked in _ASKED:
+        for m in asked.finditer(text):
+            said = set(core.words(m.group(1)))
+            if "you" in said:
+                continue
+            hits = [n for n in names if (core.name_keys(n) - ours) & said]
+            others = set().union(*(core.name_keys(n) for n in names)) if names else set()
+            if hits and not (ours - others) & said:   # "Posy Underbough" is Posy even when the player is an Underbough too
+                out += [core.call(led, n) for n in hits[:1]]
+    return list(dict.fromkeys(out))
+
+
 def dice(payload: dict) -> int:
     given = payload.get("tool_input") or {}
     camp = session_campaign(payload)
-    if not camp or "[dice-exempt:" in (given.get("dm_notes") or "").lower():
+    if not camp:
         return 0
     texts = [given.get("narrative") or ""] + narration.private_texts(given)
+    asked = handed_over("\n".join(texts), core.load(camp), camp) if core.exists(camp) else []
+    if asked:
+        sys.stderr.write(f"Not sent: it asks a player what {' and '.join(asked)} will do, and that is yours to decide. Say what they do, then put "
+                         "the choice to a player's character, and resend. (If a player has said they decide for them, save who.player_runs true "
+                         "and resend.)\n")
+        return 2
+    if "[dice-exempt:" in (given.get("dm_notes") or "").lower():
+        return 0
     since = recent(core.load(camp), True) if core.exists(camp) else 0
     bad = dice_problems("\n".join(texts), rolled(payload, since=since))
     if not bad:
@@ -393,7 +431,17 @@ def stop(payload: dict) -> int:
                               "The ledger moved on this turn, but all the player can see is: \"" + text.strip() + "\". Your thinking and the "
                               "ledger are invisible to them. Write the scene now: what happened, who is there, what they see. Don't mention this check."}))
             return 0
-    slips = dice_problems(text, rolled(payload, since=recent(core.load(camp), False)))
+    led = core.load(camp)
+    asked = [] if payload.get("stop_hook_active") else handed_over(text, led, camp)
+    if asked:
+        them = " and ".join(asked)
+        print(json.dumps({"decision": "block", "reason":
+                          f"You asked the player what {them} will do. The player decides only for {', '.join(core.player_characters(led, camp))}; {them} "
+                          f"is yours. Continue from there in a few lines: say what {them} does, then leave the player a choice of their own. Don't "
+                          "repeat the scene or mention this check. (If the player has said they decide for them, save who.player_runs true with "
+                          "ledger_update and reply with just: \"Your call.\")"}))
+        return 0
+    slips = dice_problems(text, rolled(payload, since=recent(led, False)))
     if slips and not payload.get("stop_hook_active"):
         print(json.dumps({"decision": "block", "reason":
                           "The player has just read a number that the dice didn't give: " + "; ".join(slips[:4]) + ". Put it right now, in a line or two: "

@@ -30,6 +30,7 @@ Existing campaigns load and play as before.
 ### Fixed
 - Spell slots for Paladin, Ranger and Warlock in the rules corrections. **Campaigns made earlier keep their own copy**; copy `templates/rulebooks/custom/srd_2024_class_progression.json` into the campaign's `rulebooks/custom/` to get it.
 - In solo play Claude no longer reads your own words back to you.
+- Claude no longer asks a player what someone else's character does next. The brief says who the player is, and a message that asks is caught: held back in party mode, continued in solo play. Tell Claude if you want to run a familiar or hireling yourself.
 - People in the story keep their pronouns: the ledger holds them, taken from the campaign's NPC records where those are clear.
 - Expertise given in a feature's description is counted.
 - A character at 0 HP keeps their turn for Death Saves (dm20).

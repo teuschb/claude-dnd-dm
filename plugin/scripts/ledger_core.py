@@ -386,7 +386,7 @@ def _flag(value, field: str) -> bool:
 
 
 FIELDS = {
-    "scene": ("place", "question", "exits", "new"), "who": ("name", "at", "xy", "side", "doing", "hidden", "place", "pronouns"),
+    "scene": ("place", "question", "exits", "new"), "who": ("name", "at", "xy", "side", "doing", "hidden", "place", "pronouns", "player_runs"),
     "threads": ("kind", "text", "dm", "due", "when", "public", "id", "who"), "done": ("id", "how"),
     "pressures": ("name", "steps", "every", "first"), "facts": ("about", "text", "kind", "public", "id"),
     "hold": ("pc", "reaction", "trigger", "pending"), "release": ("id", "used", "answer"),
@@ -580,6 +580,9 @@ def update(led: dict, args: dict, campaign: Path | None = None) -> list[str]:
             new.pop("xy", None)
             if led.get("map"):
                 notes.append(f"{call(led, name)} has a new spot but no square; give xy to keep distances right.")
+        if "player_runs" in w:
+            runs = [n for n in led.get("player_runs") or [] if n != name]
+            led["player_runs"] = runs + [name] if _flag(w["player_runs"], "who.player_runs") else runs
         if w.get("pronouns"):
             led.setdefault("pronouns", {})[name] = str(w["pronouns"]).strip()[:24]
         elif name not in led.setdefault("pronouns", {}) and name not in led["who"] and side in ("other", "ally") and not re.search(r"\d$", name):
@@ -876,6 +879,11 @@ def relevant_facts(led: dict, text: str = "") -> list[dict]:
     return [f for _, _, f in sorted(scored, key=lambda s: (s[0], s[1] not in fresh, s[2]["kind"] == "detail", s[1]))]
 
 
+def player_characters(led: dict, campaign: Path | None) -> list[str]:
+    """Whose choices are the players': everyone with a sheet, unless the ledger has them as an ally or foe."""
+    return [n for n in (characters(campaign) if campaign else {}) if (led["who"].get(n) or {}).get("side", "pc") == "pc"]
+
+
 def pronouns_on_record(campaign: Path | None, name: str) -> str:
     """Pronouns the campaign's own NPC record settled on, when it plainly uses one set about one person."""
     rec = npcs(campaign).get(name) if campaign else None
@@ -918,6 +926,11 @@ def brief(led: dict, campaign: Path | None = None, text: str = "", party: bool =
     if sc.get("exits"):
         L.append("WAYS OUT: " + "; ".join(str(e) for e in sc["exits"]))
     chars = characters(campaign) if campaign else {}
+    mine = player_characters(led, campaign)
+    if mine:
+        runs = [call(led, n) for n in led.get("player_runs") or []]
+        L.append(("PLAYERS' CHARACTERS: " if len(mine) > 1 else "THE PLAYER IS: ") + ", ".join(call(led, n) for n in mine)
+                 + (f" (and decides for {', '.join(runs)})" if runs else "") + ". You decide for everyone else.")
     if led["who"]:
         L.append("WHERE EVERYONE IS:")
         for n, w in led["who"].items():
