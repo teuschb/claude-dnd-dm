@@ -9,7 +9,7 @@ import sys
 import time
 import unittest
 
-from helpers import CAMPAIGN, PREFIXES, SCRIPTS, FixtureProject, clean_env, tool_payload
+from helpers import CAMPAIGN, PLUGIN, PREFIXES, SCRIPTS, FixtureProject, clean_env, tool_payload
 
 SCRIPT = "guard_active_campaign.py"
 LOADED = f"📖 Loaded campaign: '{CAMPAIGN}'. Campaign is now active!"
@@ -90,6 +90,38 @@ class GuardActiveCampaign(unittest.TestCase):
         later = time.time() + 60
         os.utime(newer / "campaign.json", (later, later))
         self.assertIn("'Newer Hold'", self.pre("update_game_state").stderr)
+
+    def start_server(self, *launcher: str) -> None:
+        """Run the real bin/dm20 with a stand-in uvx, so it records its start and exits."""
+        bin_dir = self.fx.tmp / "bin"
+        bin_dir.mkdir(exist_ok=True)
+        uvx = bin_dir / "uvx"
+        uvx.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        uvx.chmod(0o755)
+        env = clean_env(CLAUDE_PLUGIN_DATA=str(self.fx.tmp / "plugin_data"), CLAUDE_PROJECT_DIR=str(self.fx.root),
+                        PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+        subprocess.run([*launcher, sys.executable, str(PLUGIN / "bin" / "dm20")], env=env, cwd=self.fx.tmp,
+                       check=True, capture_output=True, timeout=60)
+
+    def test_reconnect_needs_a_fresh_load(self) -> None:
+        self.start_server()
+        self.load()
+        self.assertEqual(self.pre("update_game_state").returncode, 0)
+        self.start_server()  # /mcp -> Reconnect: a new server, same session, no SessionStart
+        res = self.pre("update_game_state")
+        self.assertEqual(res.returncode, 2)
+        self.assertIn("restarted", res.stderr)
+        self.assertEqual(self.pre("get_game_state").returncode, 0)
+        self.load()
+        self.assertEqual(self.pre("update_game_state").returncode, 0)
+
+    def test_another_sessions_server_start_does_not_matter(self) -> None:
+        self.start_server()
+        self.load()
+        # a different parent process stands in for the other Claude Code
+        self.start_server(sys.executable, "-c", "import subprocess, sys; sys.exit(subprocess.call(sys.argv[1:]))")
+        self.assertEqual(len(list((self.fx.tmp / "plugin_data" / "dm20_servers").iterdir())), 2)
+        self.assertEqual(self.pre("update_game_state").returncode, 0)
 
     def test_project_without_dnd_is_left_alone(self) -> None:
         (self.fx.root / ".claude" / "dnd-dm.json").unlink()
