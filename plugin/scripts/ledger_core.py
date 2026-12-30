@@ -38,6 +38,9 @@ STALL_AFTER = 3          # exchanges with nothing changed before the DM is told 
 SCENE_LONG = 8           # exchanges in one scene before the DM is told to close it
 IDLE_PC_AFTER = 6        # exchanges (party play) before a PC is flagged as left out
 BRIEF_FACTS = 10
+BRIEF_THREADS = 9
+BRIEF_DATED = 5          # at most this many of them because of a date, so the rest of the story shows too
+POSITION_OLD = 5         # exchanges after which a position is marked as old
 THREAD_KINDS = ("promise", "debt", "goal", "lead", "threat")
 PUBLIC_KINDS = ("promise", "debt", "goal", "lead")   # a threat stays behind the screen
 FACT_KINDS = ("reskin", "knows", "doesnt_know", "said", "deal", "ruling", "detail")
@@ -383,13 +386,13 @@ def _flag(value, field: str) -> bool:
 
 
 FIELDS = {
-    "scene": ("place", "question", "exits", "new"), "who": ("name", "at", "xy", "side", "doing", "hidden", "place"),
+    "scene": ("place", "question", "exits", "new"), "who": ("name", "at", "xy", "side", "doing", "hidden", "place", "pronouns"),
     "threads": ("kind", "text", "dm", "due", "when", "public", "id", "who"), "done": ("id", "how"),
-    "pressures": ("name", "steps", "every", "first"), "facts": ("about", "text", "kind", "public"),
+    "pressures": ("name", "steps", "every", "first"), "facts": ("about", "text", "kind", "public", "id"),
     "hold": ("pc", "reaction", "trigger", "pending"), "release": ("id", "used", "answer"),
 }
 ALIASES = {
-    "who": {"position": "at", "where": "at", "square": "xy", "location": "place", "activity": "doing"},
+    "who": {"pronoun": "pronouns", "position": "at", "where": "at", "square": "xy", "location": "place", "activity": "doing"},
     "threads": {"type": "kind", "deadline": "due", "description": "text", "secret": "dm", "event": "when"},
     "facts": {"type": "kind", "fact": "text", "who": "about", "names": "about"}, "done": {"outcome": "how"},
     "pressures": {"interval": "every", "start": "first"}, "hold": {"who": "pc", "name": "pc"}, "scene": {"location": "place", "name": "place"},
@@ -538,7 +541,7 @@ def update(led: dict, args: dict, campaign: Path | None = None) -> list[str]:
         side = w.get("side") or cur.get("side") or ("pc" if name in chars else "other")
         if side not in SIDES:
             raise LedgerError(f"who: side must be one of {', '.join(SIDES)}")
-        new = {**cur, "side": side}
+        new = {**cur, "side": side, "seen": meter["exchange"]}
         for key in ("at", "doing"):
             if key in w:
                 new[key] = str(w[key] or "")
@@ -577,6 +580,14 @@ def update(led: dict, args: dict, campaign: Path | None = None) -> list[str]:
             new.pop("xy", None)
             if led.get("map"):
                 notes.append(f"{call(led, name)} has a new spot but no square; give xy to keep distances right.")
+        if w.get("pronouns"):
+            led.setdefault("pronouns", {})[name] = str(w["pronouns"]).strip()[:24]
+        elif name not in led.setdefault("pronouns", {}) and name not in led["who"] and side in ("other", "ally") and not re.search(r"\d$", name):
+            guess = pronouns_on_record(campaign, name)
+            if guess:
+                led["pronouns"][name] = guess
+            else:
+                notes.append(f"CHECK: no pronouns on file for {name}. Give who.pronouns (what you've already written, or decide now) so they don't change.")
         led["who"][name] = new
         stage.add(name)
         if name not in known:
@@ -667,6 +678,22 @@ def update(led: dict, args: dict, campaign: Path | None = None) -> list[str]:
 
     def fact(f) -> None:
         f = _entry(f, "facts", notes)
+        if f.get("id"):   # put an existing one right
+            cur = _find(led["facts"], f["id"], "fact")
+            new = dict(cur)
+            if f.get("text"):
+                new["text"] = str(f["text"])
+            if f.get("about"):
+                new["about"] = [match_name(a, known) for a in _aslist(f["about"], "about")]
+            if f.get("kind") in FACT_KINDS:
+                new["kind"] = f["kind"]
+            if "public" in f:
+                new["public"] = _flag(f["public"], "facts.public")
+                if new["public"] and any(w.get("hidden") and w.get("side") != "pc" and (n in new["about"] or mentions(n, set(words(new["text"]))))
+                                         for n, w in led["who"].items()):
+                    raise LedgerError("facts: that one names someone the players don't know is there, so it can't be public")
+            cur.update(new)
+            return
         about = [match_name(a, known) for a in _aslist(f.get("about"), "about")]
         if not about or not f.get("text"):
             raise LedgerError("facts: each needs text and about (the names it should come back with)")
@@ -782,6 +809,10 @@ def obligations(led: dict, campaign: Path | None = None, party: bool = False) ->
                     f"{fmt_span(timed['next'] - now)}; it keeps its own time)" if timed
                else "Cut to the next real decision, or bring a consequence to them")
         out.append(f"STALLED: {quiet} exchanges and nothing has changed. {how}. Don't ask 'what do you do?' into an empty room.")
+    if campaign and meter["exchange"] >= 2 and not any(p["at"] < len(p["steps"]) for p in led["pressures"]) \
+            and not any(t["kind"] == "threat" for t in led["threads"]) and (Path(campaign) / "CAMPAIGN_ARC.md").exists():
+        out.append("Nothing is moving off screen: no pressure with steps left and no threat on file. File what the villains do next, and when, "
+                   "from CAMPAIGN_ARC.md (pressures; a one-off on a date is a thread of kind threat with due).")
     sc = led["scene"]
     if sc.get("place") and not sc.get("question"):
         out.append("This scene has no question. Decide what it will settle, and set scene.question.")
@@ -838,6 +869,33 @@ def relevant_facts(led: dict, text: str = "") -> list[dict]:
     return [f for _, _, f in sorted(scored, key=lambda s: s[:2])]
 
 
+def pronouns_on_record(campaign: Path | None, name: str) -> str:
+    """Pronouns the campaign's own NPC record settled on, when it plainly uses one set about one person."""
+    rec = npcs(campaign).get(name) if campaign else None
+    if not isinstance(rec, dict):
+        return ""
+    told = str(rec.get("pronouns") or "")
+    if told:
+        return told[:24]
+    text = re.sub(r'"[^"]*"', " ", " ".join(str(rec.get(k) or "") for k in ("description", "bio", "notes"))).lower()
+    first = re.search(r"\b(he|his|him|she|her|hers)\b", text)
+    he, she = len(re.findall(r"\b(?:he|his|him)\b", text)), len(re.findall(r"\b(?:she|hers?)\b", text))
+    if not first:
+        return ""
+    if he + she < 2:   # one stray word may be about someone else
+        return ""
+    if he and not she:
+        return "he/him"
+    if she and not he:
+        return "she/her"
+    return ""
+
+
+def called(led: dict, name: str) -> str:
+    p = (led.get("pronouns") or {}).get(name)
+    return f" ({p})" if p else ""
+
+
 def brief(led: dict, campaign: Path | None = None, text: str = "", party: bool = False) -> str:
     """The pad behind the screen, in about 200-500 tokens."""
     L: list[str] = []
@@ -862,6 +920,9 @@ def brief(led: dict, campaign: Path | None = None, text: str = "", party: bool =
                 bits.append(f"square {w['xy'][0]},{w['xy'][1]}")
             if w.get("doing"):
                 bits.append(w["doing"])
+            old = led["meter"]["exchange"] - w.get("seen", led["meter"]["exchange"])
+            if old >= POSITION_OLD:
+                bits.append(f"last updated {old} posts ago, so check it" if party else f"last updated {old} exchanges ago, so check it")
             if w.get("hidden"):
                 bits.append("out of the others' sight" if w.get("side") == "pc" else "HIDDEN from players")
             c = chars.get(n)
@@ -870,16 +931,23 @@ def brief(led: dict, campaign: Path | None = None, text: str = "", party: bool =
                 bits.append(f"HP {c.get('hit_points_current')}/{c.get('hit_points_max')}, AC {c.get('armor_class')}"
                             + (f", {cond}" if cond else ""))
                 bits.append(bonuses(c))
-            L.append(f"- {call(led, n)} [{w.get('side')}]: " + "; ".join(b for b in bits if b))
+            L.append(f"- {call(led, n)}{called(led, n)} [{w.get('side')}]: " + "; ".join(b for b in bits if b))
         d = distances(led)
         if d:
             L.append("DISTANCES (computed): " + " | ".join(d))
-    facts = relevant_facts(led, text)[:BRIEF_FACTS]
+    absent = [f"{call(led, n)} {p}" for n, p in (led.get("pronouns") or {}).items() if n not in led["who"]]
+    if absent:
+        L.append("PRONOUNS of people elsewhere: " + "; ".join(absent[-25:]))
+    on_file = relevant_facts(led, text)
+    facts = on_file[:BRIEF_FACTS]
     if facts:
         L.append("ON FILE about who is here or named:")
         label = {"knows": "knows", "doesnt_know": "does NOT know", "reskin": "agreed flavor", "said": "said",
                  "deal": "deal", "ruling": "ruling", "detail": "fact"}
-        L += [f"- {', '.join(f['about'])} ({label[f['kind']]}): {_clip(f['text'], 220)}" for f in facts]
+        L += [f"- {f['id']} {', '.join(f['about'])} ({label[f['kind']]}): {_clip(f['text'], 220)}" for f in facts]
+        if len(on_file) > len(facts):
+            more = sorted({a for f in on_file[BRIEF_FACTS:] for a in f["about"]})[:6]
+            L.append(f"- and {len(on_file) - len(facts)} older ones: ledger_read about any of {', '.join(more)} before saying what they know or said")
     if campaign:
         ws = set(words(text))
         people = npcs(campaign)
@@ -887,11 +955,19 @@ def brief(led: dict, campaign: Path | None = None, text: str = "", party: bool =
         for n in named:
             bio = people[n].get("bio") or people[n].get("description") or ""
             if bio:
-                L.append(f"- {n} (NPC record): {_clip(bio, 260)}")
+                L.append(f"- {n}{called(led, n)}, NPC record: {_clip(bio, 260)}")
     pend = [t for t in led["threads"] if t.get("due") is None or t["due"] > led["now"]]
     if pend:
         L.append("OPEN THREADS:")
-        for t in sorted(pend, key=lambda t: (t.get("due") is None, t.get("due") or 0))[:8]:
+        # what's due soonest, then what touches this scene, then the newest
+        near = set(words(" ".join([text, sc.get("place", "")]))) | {w for n in led["who"] for w in name_keys(n)}
+        order = sorted(pend, key=lambda t: (t.get("due") is None, t.get("due") or 0, -len(near & set(words(t["text"] + " " + str(t.get("who") or "")))),
+                                            -t.get("since", 0)))
+        dated = [t for t in order if t.get("due") is not None][:BRIEF_DATED]
+        shown_t = dated + [t for t in order if t.get("due") is None][:BRIEF_THREADS - len(dated)]
+        if len(pend) > len(shown_t):
+            L.append(f"- ({len(pend) - len(shown_t)} more not listed; ledger_read about 'everything' to see them, and close the dead ones)")
+        for t in shown_t:
             when = f" in {fmt_span(t['due'] - led['now'])}" if t.get("due") is not None else (f" when {t['when']}" if t.get("when") else "")
             L.append(f"- {t['id']} {t['kind']}{when}: {_clip(t['text'], 150)}{_clip(_dm(t), 150)}")
     live = [p for p in led["pressures"] if p["at"] < len(p["steps"])]
@@ -925,6 +1001,12 @@ def bonuses(c: dict) -> str:
     prof = 2 + (level - 1) // 4
     feats = " | ".join(str(f.get("name", "")) for f in c.get("features") or [] if isinstance(f, dict)).lower()
     expert = " ".join(re.findall(r"expertise:([^|]*)", feats))
+    for f in c.get("features") or []:   # "...of your choice: Arcana, History (Religion, Arcana). You have Expertise in those two skills."
+        told = str(f.get("description", "")) if isinstance(f, dict) else ""
+        if re.search(r"\bexpertise\b", told, re.I):
+            named = [m.group(1) for m in re.finditer(r"\(([^()]*)\)", told)] + re.findall(r"expertise (?:in|with):? ([^.;]*)", told, re.I)
+            picked = {sk for sk in _SKILLS for n in named if sk in n.lower()}
+            expert += " " + " ".join(picked) if len(picked) <= 3 else ""
     new_rules = str(c.get("rules_version") or "2024") != "2014"
     out = [f"initiative {mod('dexterity') + (prof if new_rules and re.search(r'(^|[ :])alert($| )', feats) else 0):+d}"]
     for s in c.get("skill_proficiencies") or []:
@@ -937,8 +1019,27 @@ def bonuses(c: dict) -> str:
     return ", ".join(out)
 
 
+def review(led: dict) -> str:
+    """The whole ledger, oldest first, with ids: for a tidy-up at the end of a session or a check against the notes."""
+    def age(at):
+        return f"{fmt_span(max(0, led['now'] - at))} old"
+    L = [f"NOW: {fmt_time(led['now'])}", f"THREADS ({len(led['threads'])}):"]
+    for t in sorted(led["threads"], key=lambda t: t.get("since", 0)):
+        due = f", due {fmt_time(t['due'])}" if t.get("due") is not None else f", when {t['when']}" if t.get("when") else ""
+        L.append(f"- {t['id']} {t['kind']}{due} ({age(t.get('since', 0))}{'' if t.get('public') else ', DM only'}): {_clip(t['text'], 200)}{_clip(_dm(t), 160)}")
+    L.append(f"PRESSURES ({len(led['pressures'])}):")
+    for p in led["pressures"]:
+        when = f", next {fmt_time(p['next'])}" if p.get("next") is not None else ", fired by hand"
+        L.append(f"- {p_ref(p)} {p['at']}/{len(p['steps'])}{when}: " + (" / ".join(_clip(x, 110) for x in p["steps"][p["at"]:]) or "used up; drop it"))
+    L.append(f"FACTS ({len(led['facts'])}):")
+    L += [f"- {f['id']} {f['kind']} ({'public' if f.get('public') else 'DM only'}) {', '.join(f['about'])}: {_clip(f['text'], 200)}" for f in led["facts"]]
+    return "\n".join(L)
+
+
 def recall(led: dict, campaign: Path, about: str) -> str:
     """Everything on file that mentions a name, person, place or word."""
+    if about.strip().lower() in ("everything", "all", "*"):
+        return review(led)
     ws = {w for w in words(about) if len(w) >= 3} or set(words(about))
 
     def hit(*texts) -> bool:

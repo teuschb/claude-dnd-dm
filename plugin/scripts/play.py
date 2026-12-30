@@ -120,6 +120,10 @@ def copy_templates(folder: Path, name: str, party: bool, table: str = "") -> lis
         text = text.replace("<player: character, pronouns, anything to know>", table or "<player: character, pronouns, anything to know>")
         (folder / src.name).write_text(text, encoding="utf-8")
         made.append(src.name)
+    if party and not (folder / "party" / "settings.json").exists() and not (folder / "party" / "actions.jsonl").exists():
+        (folder / "party").mkdir(exist_ok=True)   # players read each other's posts, unless a game already began without it
+        (folder / "party" / "settings.json").write_text('{"show_posts": true}\n', encoding="utf-8")
+        made.append("party/settings.json")
     return made
 
 

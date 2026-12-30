@@ -76,6 +76,13 @@ def others_waiting(campaign_dir: Path, action: dict) -> list[str]:
             if r.get("status") == "processing" and not r.get("private") and r.get("player_id") != action.get("player_id")]
 
 
+def seen_by_all(campaign_dir: Path, action: dict) -> bool:
+    """Every other player has this post on their own page, so the answer needn't repeat it."""
+    chars = json.loads((campaign_dir / "characters.json").read_text(encoding="utf-8"))
+    others = {c.get("id") for c in chars.values()} - {action.get("player_id")}
+    return bool(others) and others <= set(action.get("seen_by") or [])
+
+
 def character_aliases(campaign_dir: Path, player_id: str) -> list[str]:
     chars = json.loads((campaign_dir / "characters.json").read_text(encoding="utf-8"))
     extra_file = campaign_dir / "lead_aliases.json"
@@ -125,7 +132,8 @@ def check(tool_input: dict) -> str | None:
     problems = []
 
     aliases = character_aliases(campaign_dir, action.get("player_id", ""))
-    opening = words(narrative[:OPENING_CHARS])
+    shown = seen_by_all(campaign_dir, action)   # then it only has to be clear who is being answered
+    opening = words(narrative if shown else narrative[:OPENING_CHARS])
     action_words = words(action.get("text", ""))[:4]
     if any(w in ("we", "let", "lets", "our", "us") for w in action_words):
         # a whole-party declaration ("let's continue", "we set camp"): any PC or the group may lead
@@ -136,11 +144,12 @@ def check(tool_input: dict) -> str | None:
     if aliases and not any(a in opening for a in aliases):
         problems.append(
             f"the narrative doesn't name the acting character ({' / '.join(aliases)}) "
-            f"in its opening — lead with what they did/said, THEN the response"
+            + ("anywhere — make it clear whose post this answers" if shown else
+               "in its opening — lead with what they did/said, THEN the response")
         )
 
     quotes = quoted_lines(action.get("text", ""))
-    if quotes and not any(quote_carried(q, words(narrative)) for q in quotes):
+    if quotes and not shown and not any(quote_carried(q, words(narrative)) for q in quotes):
         sample = quotes[0][:80]
         problems.append(
             f'the player wrote dialogue (e.g. "{sample}…") but none of it appears in the '
@@ -151,8 +160,8 @@ def check(tool_input: dict) -> str | None:
         return (
             "Blocked by the 'lead with the player's action' rule: "
             + "; and ".join(problems)
-            + ". Rewrite the narrative and resend. (Other players never see this player's post.) "
-            "If this is a deliberate exception, put '[lead-exempt: <reason>]' in dm_notes."
+            + ". Rewrite the narrative and resend. " + ("" if shown else "(Not every other player can see this player's post.) ")
+            + "If this is a deliberate exception, put '[lead-exempt: <reason>]' in dm_notes."
         )
     return None
 

@@ -46,6 +46,21 @@ class ResolveLeads(unittest.TestCase):
                                                       prefix=prefix, via=via),
                                        "doesn't name the acting character")
 
+    def test_a_post_everyone_has_read_needs_only_a_name(self) -> None:
+        import json as j
+        log = next(self.fx.root.rglob("actions.jsonl"))
+        chars = j.loads((log.parent.parent / "characters.json").read_text())
+        rest = [c["id"] for c in chars.values() if c["id"] != self.mira]
+        rows = [j.loads(x) for x in log.read_text().splitlines()]
+        def seen(ids):
+            log.write_text("".join(j.dumps({**r, "seen_by": ids}) + "\n" for r in rows))
+        reply = "The cat hisses. " + "Rain drums on the wall. " * 15 + "It hasn't forgiven Mira."
+        seen(rest)
+        self.assertAllowed(self.run_check("act_2", reply))
+        self.assertBlocked(self.run_check("act_2", "The cat hisses."), "whose post")
+        seen(rest[1:])
+        self.assertBlocked(self.run_check("act_2", reply), "lead with")
+
     def test_surname_possessive_and_player_name_count(self) -> None:
         self.assertAllowed(self.run_check("act_1", "Ashdown waves. The cat blinks."))
         self.assertAllowed(self.run_check("act_1", "Mira's wave earns a slow blink."))

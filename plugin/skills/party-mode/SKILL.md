@@ -31,7 +31,8 @@ Act without asking for approval: people are waiting. Bring the owner only a real
 
 ## What players see
 
-- **Players can't see each other's posts.** Open each answer with what that character just did or said: their spoken line, or the action in a clause. Then the result. Don't retell the whole post; its author has just read it.
+- **Who has read a post?** The brief says. With shared posts, players whose characters are together read each other's on their page (whispers never): don't repeat the post, open on what it causes and name whose it was. Otherwise players can't see each other's: open with what that character just did or said, their spoken line or the action in a clause, then the result.
+- Sharing is on for new party campaigns. For an older one, offer it once: it's `{"show_posts": true}` in the campaign's `party/settings.json`, and only posts made from then on are shown. Tell the players when it changes, and that Whisper is for anything the others shouldn't read.
 - **Whispers:** a post sent as a whisper gets a private answer (`private_messages`, blank narrative). Start with what happens: they wrote the post, so don't read it back to them. Use the same for a rules or sheet question, for anything only one character perceives, and for a character off on their own. When they come back and tell the others, narrate it for everyone.
 - Never use a private note for hints or tactics, and don't message someone who hasn't asked, except to put a decision to them that is really theirs.
 - Nothing internal: no DCs, ids, stat-block names. The hooks check for some of this before sending. If one blocks a message, fix the message; if it's wrong, `[lead-exempt: why]`, `[positions-exempt: why]`, `[words-exempt: why]` or `[dice-exempt: why]` in `dm_notes`.

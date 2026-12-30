@@ -32,4 +32,12 @@ const order=await p.evaluate(()=>[...document.querySelectorAll('.message')].map(
 await p.screenshot({path:'e2e.png'});
 ok('table needs a token',(await (await fetch('http://127.0.0.1:8101/table')).status)==401);
 const t=await (await fetch(`http://127.0.0.1:8101/table?token=${T.b}`)).json();ok("others' whispers and text not leaked",!JSON.stringify(t).includes('shove'));
+ok("others' posts not on a page with sharing off",await p.locator('.message--other').count()==0);
+{const U=JSON.parse(fs.readFileSync('8102.txt'));const q=await (await b.newContext({viewport:{width:390,height:800}})).newPage();const r=await (await b.newContext({viewport:{width:390,height:800}})).newPage();
+await q.goto(`http://127.0.0.1:8102/play?token=${U.a}`);await r.goto(`http://127.0.0.1:8102/play?token=${U.b}`);await w(1300);
+ok('shared post shown with its writer',/Mirelle Vane[^]*who oils it/.test(await q.locator('.message--other').first().innerText()));
+await r.fill('.action-bar__input','I follow <b>Osk</b> down.');await r.click('.action-bar__send');await w(1500);
+ok('shared post arrives live, once, as plain text',await q.locator('.message--other',{hasText:'I follow <b>Osk</b> down.'}).count()==1);
+await r.click('.action-bar__private-toggle');await r.fill('.action-bar__input','I take the key.');await r.click('.action-bar__send');await w(1500);
+ok('whisper stays private',!(await q.content()).includes('take the key'));await q.screenshot({path:'shared.png'});}
 console.log('errors',errs);await b.close()})()

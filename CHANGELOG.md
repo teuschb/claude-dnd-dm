@@ -9,10 +9,13 @@ Existing campaigns load and play as before.
 - **The Third Bell**, a finished adventure for one to four players (levels 1 to 3) with four ready-made characters. `scripts/play.py starter` installs it.
 - **The ledger**, an MCP server and hooks. It keeps the clock, positions (with distances worked out), promises and deadlines, villains' schedules, agreed flavour, who knows what, and reactions waiting for an answer. Claude gets a brief from it before every answer.
 - **The `worldkeeper` agent** writes the secret plan and moves the world between sessions, out of the player's sight.
-- **Dice check:** a message showing a roll that was never made is blocked.
+- **Dice check:** a party message showing a roll that was never made is blocked; in solo play Claude has to put it right in the same reply. It covers checks, attacks and damage, and an old roll can't be passed off as a new one.
 - **Untold scenes:** if time or the story moved and the reply says next to nothing, Claude is sent back to tell it.
 - A new custom campaign opens in about a minute; the rest of the plan is written while you play the first scene.
 - **Crossed posts:** an answer to a player who has just posted again is held back until the new post is read.
+- **Starting the ledger in a campaign already under way:** Claude files tonight's scene, tells you what it thinks your character knows and owes so you can correct it, and `worldkeeper` files the rest from the campaign notes while you play.
+- **Shared posts:** in new party campaigns, players whose characters are together read each other's posts on their page, so answers needn't repeat them. Whispers, a hidden character's posts and anything said while apart are never shown. Off in existing campaigns: `{"show_posts": true}` in `party/settings.json` turns it on for posts made from then on.
+- **Long campaigns:** the brief puts what's due and what touches the scene first and says how much it left out, marks positions that haven't been updated lately, and says when nothing is moving off screen. `ledger_read` about "everything" lists the whole ledger for a tidy-up; a fact can be corrected by its id.
 - `watch_party.py` waits for posts; players see "DM is listening" while it runs.
 - Session start lists your campaigns.
 
@@ -26,4 +29,7 @@ Existing campaigns load and play as before.
 
 ### Fixed
 - Spell slots for Paladin, Ranger and Warlock in the rules corrections. **Campaigns made earlier keep their own copy**; copy `templates/rulebooks/custom/srd_2024_class_progression.json` into the campaign's `rulebooks/custom/` to get it.
+- In solo play Claude no longer reads your own words back to you.
+- People in the story keep their pronouns: the ledger holds them, taken from the campaign's NPC records where those are clear.
+- Expertise given in a feature's description is counted.
 - A character at 0 HP keeps their turn for Death Saves (dm20).

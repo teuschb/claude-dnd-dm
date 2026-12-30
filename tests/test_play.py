@@ -92,6 +92,18 @@ class Files(Base):
         self.assertIn("DM_LOOP.md", r.stdout)
         self.assertEqual((self.camp / "setting.md").read_text(encoding="utf-8"), "mine")
 
+    def test_posts_are_shared_in_a_new_party_game_only(self):
+        self.starter("brannoch")
+        flag = self.camp / "party" / "settings.json"
+        self.assertFalse(flag.exists())
+        flag.parent.mkdir(exist_ok=True)
+        (flag.parent / "actions.jsonl").write_text("", encoding="utf-8")   # a game already under way
+        self.run_script("play.py", "files", "the third bell", "--party")
+        self.assertFalse(flag.exists())
+        (flag.parent / "actions.jsonl").unlink()
+        self.run_script("play.py", "files", "the third bell", "--party")
+        self.assertEqual(json.loads(flag.read_text(encoding="utf-8")), {"show_posts": True})
+
     def test_unknown_campaign(self):
         r = self.run_script("play.py", "files", "Nope")
         self.assertEqual(r.returncode, 1)

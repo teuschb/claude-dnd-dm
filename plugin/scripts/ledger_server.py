@@ -45,6 +45,7 @@ UPDATE_PROPS = {
                     "xy": {"type": "array", "items": {"type": "integer"}, "description": "[column,row] in 5-ft squares, from 0. "
                            "Give it in a fight; distances are then computed for you."},
                     "side": {"type": "string", "enum": list(core.SIDES)}, "doing": S,
+                    "pronouns": {**S, "description": "he/him, she/her, they/them: once, when someone first appears. Kept from then on."},
                     "place": {**S, "description": "Only when they are NOT in the scene with the others: where they are instead. Empty when they rejoin."},
                     "hidden": {"type": "boolean", "description": "Players don't know they're here. On a PC: the other players can't see where they are (sneaking off, a whisper)."}}, ["name"]),
                "Everyone whose position was set or changed, PCs included."),
@@ -73,7 +74,8 @@ UPDATE_PROPS = {
     "drop": arr(S, "Pressure ids that are over."),
     "facts": arr(obj({"about": arr(S, "Names it comes back with."), "text": S,
                       "kind": {"type": "string", "enum": list(core.FACT_KINDS)},
-                      "public": {"type": "boolean", "description": "Show it in the players' journal."}}, ["about", "text"]),
+                      "public": {"type": "boolean", "description": "Show it in the players' journal."},
+                      "id": {**S, "description": "Only to correct one on file: its id, and what changes."}}),
                  "Agreed flavor (reskin), who knows or doesn't know what, deals, rulings, names and details you made up."),
     "forget": arr(S, "Fact ids that are no longer true."),
     "stakes": {"type": "object", "additionalProperties": S, "description": "PC name -> why the main conflict is personal to them."},
@@ -94,7 +96,7 @@ TOOLS = [
      "inputSchema": obj(UPDATE_PROPS)},
     {"name": "ledger_read",
      "description": "Read the ledger. With no arguments: the current brief and the map. With about: everything on file that mentions a name, "
-                    "place or word (facts, threads, NPC and location records, past session notes). Use it before saying what someone knows, "
+                    "place or word (facts, threads, NPC and location records, past session notes); about 'everything' lists the whole ledger with ids, for a tidy-up. Use it before saying what someone knows, "
                     "said, promised or charged.",
      "inputSchema": obj({"campaign": CAMPAIGN, "about": S})},
 ]

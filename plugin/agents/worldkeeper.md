@@ -32,10 +32,26 @@ Aim for about 900 words in all: plan the first two sessions closely and the rest
 
 The ledger is where the DM is reminded of the moving parts, so whatever has to happen on its own goes there as a pressure (each step something the players could witness).
 
+## Job: start the ledger
+
+The campaign has been running without one, and whatever you file wrongly will be repeated as fact from now on. The DM has already filed the scene, who is in it and what is due tonight, and play is going on: don't touch `scene`, `who`, `advance` or `set_time`.
+
+1. Read, in this order: the campaign's `CLAUDE.md`, all of `CAMPAIGN_ARC.md` with its running notes, any other DM notes (decode them if the campaign says how), every note in `sessions/`, `quests.json`, `game_state`, and `ledger_read` about "everything". **Where they disagree the newest dated entry wins**; `game_state` is often the oldest. "PLAYED", "done" and "fixed" mean it already happened.
+2. File only what the notes say, in two or three `ledger_update` calls:
+   - **What happens without the players.** This is the part that gets forgotten, and without it nothing moves. Every line of the arc's clock or schedule that is still to come: a plan that advances in steps is a `pressure`, starting from its next unplayed step; a one-off on a date is a thread of kind `threat` with `due`, the condition written into `dm` ("only if he hasn't answered her").
+   - **Threads:** the characters' goals, open leads, every promise and debt in either direction, with who and when. Player-safe `text`, the hidden side in `dm`.
+   - **Facts** (15 to 30): for each person likely to appear again, what they know, wrongly believe or were told about the characters; deals and prices; rulings; flavour the player chose; anything marked as corrected by the player. `public: true` only for what the character has seen or been told.
+   - **Stakes**, one per character.
+3. `ledger_read` about "everything" and check it line by line against the notes. Correct a fact by sending it again with its `id`; `forget` what you can't find a source for.
+4. If the notes contradict each other and dates don't settle it, file neither. Add a line under "Running notes" in `CAMPAIGN_ARC.md`: "Unsure: ...".
+
+Reply: "The ledger is filled in from the notes."
+
 ## Job: take the off-screen turn
 
 Given how much time passed (or "since last session"): for each faction and villain, decide the one thing they'd do next with what they actually know, given what the players did. Roll with d20-mcp when it could fail. Then:
 
 - `ledger_update` with `advance` if time passed, and rewrite the coming steps of any pressure the players have changed. At least one consequence of something the players did must become visible in the next scene.
+- `ledger_read` about "everything": close threads that are settled or that nobody will ever pick up, drop spent pressures, and merge facts that say the same thing. A short ledger is read; a long one isn't.
 - Bring back one person or promise from an earlier session.
 - Append two to five lines to "Running notes" in `CAMPAIGN_ARC.md`: what happened, and the next scene you'd open on.

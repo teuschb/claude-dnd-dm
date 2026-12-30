@@ -78,6 +78,10 @@ async def player(char,name,persona,tok):
         await asyncio.sleep(random.uniform(3,15))
         new.clear()
         tb=await asyncio.to_thread(lambda:urllib.request.urlopen(f"http://127.0.0.1:{a.port}/table?token={tok}",timeout=10).read().decode()) if not a.no_table else "{}"
+        page=json.loads(tb)
+        for o in page.pop("theirs",None) or []:   # a table that shares posts: the others' appear in the feed
+            if o["id"] not in seen: seen.add(o["id"]);feed.append((f"{o['from']}'S PLAYER WROTE",o["text"]))
+        page.pop("mine",None);tb=json.dumps(page)
         prompt=Path(persona).read_text()+f"\n\nYou play {char}. Your post {posted+1} of about {a.posts}.\n\n=== YOUR PHONE PAGE: FEED ===\n"+"\n\n".join(f"[{w}] {t}" for w,t in feed[-24:])+f"\n\n=== YOUR PHONE PAGE: MAP/TURN/JOURNAL DATA ===\n{tb[:5000]}\n\n=== Reply with ONLY your next post (1-3 sentences), or start with 'WHISPER: ' for a private one, or exactly WAIT if it's clearly someone else's moment (their turn in a fight). ==="
         r=await asyncio.to_thread(lambda:subprocess.run(["claude","-p","--model",a.player_model,"--setting-sources","project","--tools","","--output-format","text"],input=prompt,capture_output=True,text=True,cwd=tempfile.gettempdir(),env=env,timeout=300).stdout.strip())
         if new.is_set() and random.random()<.5: continue   # something arrived while typing

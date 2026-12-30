@@ -206,5 +206,19 @@
  },
  "recap": "Marrow Quay, a harbour town in the fog. Ten nights ago the harbourmaster hung an old bell in the tower. People have been going missing since.",
  "lint": [],
- "next_id": 11
+ "next_id": 11,
+ "pronouns": {
+  "Pim Sallow": "he/him",
+  "Jory Sallow": "he/him",
+  "Edda Roake": "she/her",
+  "Corm Tarrow": "he/him",
+  "Nan Verrin": "she/her",
+  "Barrow": "he/him",
+  "Wil Roake": "he/him",
+  "Orla Hale": "she/her",
+  "Finch Tarrow": "he/him",
+  "Father Aldous Marsh": "he/him",
+  "Lis Verrin": "she/her",
+  "Posy Underbough": "she/her"
+ }
 }

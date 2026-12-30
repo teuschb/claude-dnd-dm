@@ -208,6 +208,49 @@ class Updates(unittest.TestCase):
         self.assertEqual(core.distances(led), ["from Ann: Drowned Hand 10 ft"])
 
 
+class LongCampaign(unittest.TestCase):
+    def test_what_does_not_fit_is_counted_and_the_scene_comes_first(self):
+        led = core.empty()
+        led["who"] = {"Corm Tarrow": {"side": "ally", "at": "the door", "seen": 0}}
+        core.update(led, {"threads": [{"kind": "lead", "text": "Corm Tarrow knows a way down"}] +
+                          [{"kind": "lead", "text": f"Old rumour number {i}"} for i in range(20)],
+                          "facts": [{"about": ["Corm Tarrow"], "text": f"Corm fact {i}"} for i in range(14)]})
+        led["meter"]["exchange"] = 9
+        out = core.brief(led)
+        self.assertIn("Corm Tarrow knows a way down", out)
+        self.assertIn("12 more not listed", out)
+        self.assertIn("4 older ones", out)
+        self.assertIn("last updated 9 exchanges ago", out)
+        self.assertIn("Old rumour number 3", core.recall(led, Path("/nowhere"), "everything"))
+
+    def test_a_fact_can_be_put_right(self):
+        led = core.empty()
+        core.update(led, {"facts": [{"about": ["Edda"], "text": "Edda is sixty"}]})
+        ref = led["facts"][0]["id"]
+        core.update(led, {"facts": [{"id": ref, "text": "Edda is fifty"}]})
+        self.assertEqual([(f["id"], f["text"], f["about"]) for f in led["facts"]], [(ref, "Edda is fifty", ["Edda"])])
+
+    def test_pronouns_stick_and_are_asked_for_once(self):
+        led = core.empty()
+        notes = core.update(led, {"who": [{"name": "Edda Roake", "side": "other"}]})
+        self.assertIn("no pronouns on file", str(notes))
+        core.update(led, {"who": [{"name": "Edda Roake", "pronouns": "she/her"}]})
+        notes = core.update(led, {"who": [{"name": "Edda Roake", "at": "the door"}]})
+        self.assertNotIn("pronouns", str(notes))
+        self.assertIn("(she/her) [other]", core.brief(led))
+        core.update(led, {"gone": ["Edda Roake"]})
+        self.assertIn("Edda she/her", core.brief(led))
+        self.assertNotIn("Edda", json.dumps(core.public_view(led)))
+        self.assertNotIn("no pronouns", str(core.update(led, {"who": [{"name": "Edda Roake", "side": "other"}]})))
+
+    def test_expertise_named_in_a_description(self):
+        c = {"abilities": {"wisdom": {"score": 18}, "intelligence": {"score": 14}}, "classes": [{"level": 3}],
+             "skill_proficiencies": ["Religion", "History"],
+             "features": [{"name": "Lore", "description": "Two of: Arcana, History, Religion (Religion, Arcana). You have Expertise in those two skills."}]}
+        self.assertIn("Religion +6", core.bonuses(c))
+        self.assertIn("History +4", core.bonuses(c))
+
+
 class Dice(unittest.TestCase):
     def test_wrong_sums_and_unrolled_numbers(self):
         rolls = hooks.Rolls(['{"total":12,"result":"1d20 (7) + 5 = `12`"}', '{"results":[{"expression":"2d20kh1-1","result":"2d20kh1 (13, ~~3~~) - 1 = `12`"}]}'])
@@ -218,6 +261,14 @@ class Dice(unittest.TestCase):
                      "**Stealth: 12**", "Passive Perception: 14", "Perception: 60 ft"):
             self.assertFalse(hooks.dice_problems(fine, rolls), fine)
         self.assertFalse(hooks.dice_problems("You pay 6 + 3 = 9 gold", rolls))
+
+    def test_damage_to_hit_and_asides(self):
+        rolls = hooks.Rolls(['{"result":"1d20 (15) + 5 = `20`"}', '{"result":"1d8 (4) + 3 = `7`"}', '{"result":"2d6 (5, 6) = `11`"}'])
+        for fine in ("Damage: 4 + 3 = 7", "Damage: 7", "20 to hit, 7 damage", "**Damage: 4 + 3, plus 11 Sneak Attack = 18**", "Damage: 5, halved",
+                     "Athletics: 15 (other die 6) + 5 = 20", "Athletics: 15 + 3 + 2 (Guidance) = 20"):
+            self.assertFalse(hooks.dice_problems(fine, rolls), fine)
+        for bad in ("Damage: 9 + 3 = 12", "Damage: 4 + 3 = 8", "17 to hit", "Athletics: 12 (other die 6) + 5 = 17"):
+            self.assertTrue(hooks.dice_problems(bad, rolls), bad)
 
 
 class Wired(unittest.TestCase):
@@ -277,6 +328,22 @@ class Wired(unittest.TestCase):
         self.assertEqual(self.hook("ledger_hooks.py", "stop", last_assistant_message="Your move.", stop_hook_active=True).stdout, "")
         self.assertEqual(self.hook("ledger_hooks.py", "stop", last_assistant_message="Edda stands over you with a lantern. " * 3).stdout, "")
 
+    def test_an_unrolled_number_is_put_right_at_once_and_old_rolls_expire(self):
+        self.load()
+        core.save(self.camp, core.empty())
+        self.hook("ledger_hooks.py", "prompt", prompt="I climb")
+        self.hook("ledger_hooks.py", "roll", tool_name="mcp__plugin_dnd-dm_d20-mcp__roll", tool_input={"expression": "1d20+5"},
+                  tool_response={"result": "1d20 (12) + 5 = `17`"})
+        def said(text, **more):
+            return self.hook("ledger_hooks.py", "stop", last_assistant_message=text + " You are over the wall and the yard is dark and quiet below.", **more).stdout
+        self.assertEqual(said("Athletics: 12 + 5 = 17."), "")
+        self.assertEqual(json.loads(said("Athletics: 14 + 5 = 19."))["decision"], "block")
+        self.assertEqual(said("Athletics: 14 + 5 = 19.", stop_hook_active=True), "")
+        self.hook("ledger_hooks.py", "prompt", prompt="on")
+        self.assertEqual(said("Athletics: 12 + 5 = 17."), "")
+        self.hook("ledger_hooks.py", "prompt", prompt="on again")
+        self.assertIn("block", said("Athletics: 12 + 5 = 17."))
+
     def test_a_newer_post_stops_the_answer_to_the_old_one(self):
         self.load()
         core.save(self.camp, core.empty())
@@ -296,6 +363,13 @@ class Wired(unittest.TestCase):
         self.assertEqual(blocked.returncode, 2)
         self.assertIn("I face the crab", blocked.stderr)
         self.assertEqual(send(action_id="a1", narrative="Down you go.").returncode, 0)  # said once
+        other = next(n for n in core.characters(self.camp) if n != self.pc())
+        rows.append({"id": "a3", "player_id": core.characters(self.camp)[other]["id"], "text": "I run", "status": "pending"})
+        log.write_text("\n".join(map(json.dumps, rows)))
+        self.assertEqual(send(action_id="a1", narrative="Down you go.").returncode, 0)   # doesn't speak of them
+        self.assertIn("I run", send(action_id="a1", narrative=f"Down you go. {other}, what do you do?").stderr)
+        rows.pop()
+        log.write_text("\n".join(map(json.dumps, rows)))
         out = self.hook("ledger_hooks.py", "pop", tool_response={"result": json.dumps({"action": rows[-1]})})
         self.assertIn("CROSSED POSTS", out.stdout)
         self.assertIn("I dive in", out.stdout)

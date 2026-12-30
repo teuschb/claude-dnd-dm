@@ -16,7 +16,7 @@ Then say **"let's play D&D"**. Pick a ready-made character and you're in the fir
 - **A game that starts.** *The Third Bell*, a finished adventure for one to four players (levels 1 to 3, three or four hours), with four characters ready to play. Or build your own campaign in a ten-minute chat.
 - **Real dice.** Every roll comes from a dice server, and a hook compares the die results in a message with what was really rolled (it catches slips and inventions; it isn't proof against everything). Failures stand.
 - **A DM who keeps track.** A ledger holds the clock, where everyone is, promises and deadlines, agreed flavour, who knows what, and what the villains are up to. It is handed back to Claude before every answer, so the courier you hired turns up when they said they would, and the villain moves whether or not you're watching.
-- **A page for each player** (Party Mode): the story, a live map with distances, whose turn it is, their sheet, a journal of goals and promises, and private notes with the DM.
+- **A page for each player** (Party Mode): the story, a live map with distances, whose turn it is, their sheet, a journal of goals and promises, and private notes with the DM. In new campaigns players who are together also read each other's posts; whispers stay private.
 - **Open rules only.** Everything is original or from the SRD 5.2.
 
 ## Install

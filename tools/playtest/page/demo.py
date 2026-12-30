@@ -25,14 +25,14 @@ time.sleep(.02)
 a=q.push(A.id,"I hold the lantern up to the third door and look at the hinges.\nAre they rusted, or have they been oiled?"); time.sleep(.02)
 r.push({"action_id":a,"narrative":"Oiled, and lately. A thumb's width of clean steel shows where the door has swung more often than Ansa would like you to think.","private":{A.id:"You know that oil. It is **seal fat**, the kind your brother used on his boats."}}); q.resolve(a,{})
 time.sleep(.02)
-q.push(B.id,"I ask Ansa who oils it.")
+q.push(B.id,"I ask Ansa who oils it.",seen_by=[A.id] if mode=='calm' else None)
 pub={"v":1,"place":"The Salt Cellar","time":"evening","day":3,"clock":"19:40","recap":"You came to Marrow Quay for a missing brother and found a town that locks its cellars from the outside.\n\nAnsa Holm agreed to talk if you kept the harbour watch out of it.",
 "who":[{"name":"Osk D'Arvit","short":"Osk","side":"pc","at":"by the third door","xy":[5,3]},{"name":"Mirelle Vane","short":"Mirelle","side":"pc","at":"near the stair","xy":[2,5]},{"name":"Ansa Holm","short":"Ansa","side":"ally","at":"behind the counter","xy":[8,1]},{"name":"Drowned Hand 1","short":"DH","side":"foe","at":"in the drain mouth","xy":[9,6]},{"name":"Drowned Hand 2","short":"DH","side":"foe","at":"on the stair","xy":[1,7]}],
 "map":{"w":12,"h":9,"features":[{"name":"counter","kind":"cover","x":7,"y":2,"w":4,"h":1},{"name":"stair","kind":"difficult","x":0,"y":6,"w":2,"h":3},{"name":"","kind":"wall","x":4,"y":0,"w":1,"h":3},{"name":"third door","kind":"door","x":4,"y":3,"w":1,"h":1},{"name":"drain","kind":"water","x":9,"y":6,"w":3,"h":2}]},
 "threads":[{"kind":"goal","text":"Find Tam D'Arvit before the spring tide."},{"kind":"lead","text":"Someone oils the third door with seal fat."},{"kind":"promise","text":"You told Ansa the harbour watch won't hear about the cellar."}],
 "closed":[{"kind":"lead","text":"The empty boat at the north steps","how":"it was Ansa's, not Tam's"}],
 "known":[{"about":"Ansa Holm","facts":["Keeps the ledger at the Salt Cellar.","Afraid of the third door."]},{"about":"Tam","facts":["Osk's younger brother. Went down without a lantern."]}]}
-(cd/'table_public.json').write_text(json.dumps(pub)); (cd/'party').mkdir(exist_ok=True)
+(cd/'table_public.json').write_text(json.dumps(pub)); (cd/'party').mkdir(exist_ok=True); (cd/'party'/'settings.json').write_text(json.dumps({'show_posts':mode=='calm'}))
 if mode=='combat': st.update_game_state(in_combat=True,combat_round=2,current_turn="Osk D'Arvit",initiative_order=[{"name":"Drowned Hand 1","initiative":19},{"name":"Osk D'Arvit","initiative":14},{"name":"Mirelle Vane","initiative":12},{"name":"Drowned Hand 2","initiative":7},{"name":"The Thing Below","initiative":3}])
 print(json.dumps({"a":srv.token_manager.generate_token(A.id),"b":srv.token_manager.generate_token(B.id)}),flush=True)
 pos=0; f=pathlib.Path(f'cmd{port}.jsonl'); f.write_text('')

@@ -51,6 +51,10 @@ Follow the campaign's own `CLAUDE.md`, `DM_LOOP.md` or `setting.md` where it has
 - **Later sessions:** two or three sentences of story recap ending on what's unresolved, then the scene, in motion. If in-world time passed between sessions, or the last session ended on a chapter, let the `worldkeeper` agent move the world first ("take the off-screen turn").
 - **Friends on phones:** `dnd-dm:party-mode`.
 
-If the campaign has no ledger, say once that you can start one, which keeps promises, positions and the villains' plans straight; if they agree, fill it from the arc, the last session note and `game_state` with one `ledger_update`.
+If the campaign has no ledger, say once that you can start one, which keeps promises, positions and the villains' plans straight; if they agree:
+
+1. One `ledger_update` from what you've just read: `set_time`, `scene`, `who`, `stakes`, and only what is due in the next day or so. Take the time and place from the newest dated note; `game_state` may be older.
+2. Start the `worldkeeper` agent with "start the ledger" and the campaign folder, `run_in_background: true`, and play on. It files the rest, the villains' schedule above all. When it reports back, that isn't the player speaking: answer with one line on where the scene stands, and nothing about notes, files or the ledger.
+3. In the same reply, tell the player what you have as *their* side of it, in three to six short lines: what they're after, what they've promised, who is waiting on them and until when. Ask them to correct anything wrong, once, and file the corrections.
 
 If `git config dnd.campaignStorage` is unset, mention at the END of the first session (never before the first scene) that campaigns aren't backed up yet, and offer `dnd-dm:new-campaign`, "Saving campaigns".

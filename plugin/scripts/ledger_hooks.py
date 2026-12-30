@@ -38,6 +38,9 @@ SUM_RE = re.compile(_LABEL + r"[^()\n=]{0,40}?\(?(\d{1,2})" + _MODS + r"\s*=\s*\
 PAREN_RE = re.compile(_LABEL + r"[^()\n=\d]{0,30}\**(\d{1,2})\**\s*\((\d{1,2})" + _MODS + r"\)", re.I)
 TOTAL_RE = re.compile(r"(?<!passive )" + _LABEL + r"(?:\s+(?:check|save|roll))?\**\s*:\s*\**(\d{1,2})\b(?!\s*(?:[+\u2212/-]\s*\d|\(|ft|feet|gp|d\d|hp|\d))", re.I)
 NATURAL_RE = re.compile(r"\b(?:natural|nat)\s+(20|twenty|1|one)\b", re.I)
+TO_HIT_RE = re.compile(r"\b(\d{1,2})\**\s+to hit\b", re.I)
+ASIDE_RE = re.compile(r"(?<=\d)\**\s*\([^()=\n]*[^()=\n\d+\s\u2212-][^()=\n]*\)(?=\s*[+\u2212=-])")  # "11 (other die 6) - 1", "+ 2 (Guidance) ="
+DAMAGE_RE = re.compile(r"\bdamage\b(?: roll)?\**\s*:\s*\**(\d{1,3})((?:\s*[+\u2212-]\s*\d{1,2})*)(?:\s*=\s*\**(\d{1,3}))?\b", re.I)
 HURT_RE = re.compile(r"\b(?:takes?|loses?|suffers?)\s+\**\d+|\bHP\b[^\n.]{0,12}\d+\s*(?:/|of|\u2192|->)|\b(?:drops?|falls?|down) to 0\b", re.I)
 UNTOLD_WORDS = 12  # a reply shorter than this, after the world moved, means the scene was never told
 ASK_TOOLS = {"party_resolve_action", "party_push"}
@@ -86,6 +89,7 @@ class Rolls:
 
     def __init__(self, outputs: list[str]):
         self.rolls: list[tuple[set[int], int, int]] = []
+        self.groups: set[int] = set()   # each set of damage dice added up
         for out in outputs:
             for m in re.finditer(r"([^`{}]*)=\s*`(-?\d+)`", out):
                 left = m.group(1).rsplit('"', 1)[-1]
@@ -93,6 +97,8 @@ class Rolls:
                 for dice, group in re.findall(r"(\d*d\d+\w*)\s*\(([^)]*)\)", left):
                     if "d20" in dice:
                         faces.update(int(n) for n in re.findall(r"\d+", group))
+                    else:
+                        self.groups.add(sum(int(n) for n in re.findall(r"\d+", re.sub(r"~~.*?~~", "", group))))
                 bonus = sum(int(n) * (1 if sign == "+" else -1)
                             for sign, n in re.findall(r"([+-])\s*(\d+)(?!\d*d)", re.sub(r"\([^)]*\)", "", left)))
                 self.rolls.append((faces, bonus, int(m.group(2))))
@@ -105,17 +111,36 @@ class Rolls:
                    for faces, bonus, t in self.rolls)
 
 
-def rolled(payload: dict, last: int = 60) -> Rolls:
+    def damage(self, first: int, total: int) -> bool:
+        """A damage figure: a roll's total, one group of its dice, or either halved or doubled."""
+        made = self.totals | {t - b for _, b, t in self.rolls} | self.groups
+        return bool({first, total} & made) or total * 2 in made or total * 2 + 1 in made or total % 2 == 0 and total // 2 in made
+
+
+def rolled(payload: dict, last: int = 60, since: float = 0) -> Rolls:
     try:
         lines = roll_log(payload).read_text(encoding="utf-8").splitlines()[-last:]
     except OSError:
         lines = []
-    return Rolls([str(json.loads(line).get("out", "")).replace('\\"', '"') for line in lines])
+    rows = [json.loads(line) for line in lines]
+    return Rolls([str(row.get("out", "")).replace('\\"', '"') for row in rows if row.get("at", 0) >= since])
+
+
+def note_time(led: dict) -> None:
+    led["asked"] = (led.get("asked") or [])[-11:] + [time.time()]
+
+
+def recent(led: dict, party: bool) -> float:
+    """Rolls older than this don't belong in a message now: the last two exchanges, or the last eight posts at a party table.
+    While a reaction is held, an older roll may still be waiting to land."""
+    asked = led.get("asked") or []
+    back = 8 if party else 2
+    return asked[-back] if len(asked) >= back and not led.get("holds") else 0
 
 
 def dice_problems(text: str, rolls: Rolls | None) -> list[str]:
     """Sums that are wrong, or d20 results the dice server never gave. Only looks at labelled d20 rolls."""
-    text = text or ""
+    text = ASIDE_RE.sub("", text or "")
     found = [(int(m.group(1)), m.group(2), int(m.group(3))) for m in SUM_RE.finditer(text)]
     found += [(int(m.group(2)), m.group(3), int(m.group(1))) for m in PAREN_RE.finditer(text)]
     out = []
@@ -132,6 +157,17 @@ def dice_problems(text: str, rolls: Rolls | None) -> list[str]:
         for m in TOTAL_RE.finditer(text):
             n = int(m.group(1))
             if n not in rolls.totals and n not in rolls.faces:
+                out.append(f"'{m.group(0).strip('* ')}' isn't a result the dice server gave this session")
+        for m in TO_HIT_RE.finditer(text):
+            if int(m.group(1)) not in rolls.totals | rolls.faces:
+                out.append(f"'{m.group(0)}' isn't a result the dice server gave this session")
+        for m in DAMAGE_RE.finditer(text):
+            first = int(m.group(1))
+            adds = [int(n) * (1 if sign == "+" else -1) for sign, n in re.findall(r"([+\u2212-])\s*(\d+)", m.group(2))]
+            total = int(m.group(3)) if m.group(3) else first + sum(adds)
+            if first + sum(adds) != total:
+                out.append(f"'{m.group(0).strip('* ')}' doesn't add up (it is {first + sum(adds)})")
+            elif not rolls.damage(first, total):
                 out.append(f"'{m.group(0).strip('* ')}' isn't a result the dice server gave this session")
         for m in NATURAL_RE.finditer(text):
             if (20 if m.group(1).lower() in ("20", "twenty") else 1) not in rolls.faces:
@@ -159,6 +195,7 @@ def prompt(payload: dict) -> int:
         out = core.brief(led, camp, text)
         led["lint"] = []
         led["mark"] = world_mark(led)
+        note_time(led)
         core.save(camp, led)
     print("TABLE LEDGER (for the DM only; never quote or mention it. If the message below is table talk, just answer it.)\n" + out)
     return 0
@@ -199,7 +236,8 @@ def crossed(payload: dict) -> int:
     now = known.get(given.get("action_id") or "")
     if now and (given.get("narrative") or people):
         people.add(now.get("player_id"))
-    ids = {c.get("id") for n, c in chars.items() if n in people} | people
+    said = set(core.words(given.get("narrative") or ""))   # anyone the message speaks of, too: they may have acted already
+    ids = {c.get("id") for n, c in chars.items() if n in people or core.mentions(n, said)} | people
     asked = led.setdefault("crossed", [])
     new = [r for r in known.values() if r.get("status") == "pending" and r.get("player_id") in ids and r["id"] not in asked]
     if not new:
@@ -210,9 +248,26 @@ def crossed(payload: dict) -> int:
         core.save(camp, led)
     names = {c.get("id"): core.short(n) for n, c in chars.items()}
     sys.stderr.write("Not sent: " + "; ".join(f'{names.get(r["player_id"], "a player")} has posted again: "{str(r.get("text", ""))[:300]}"' for r in new)
-                     + ". Pop it and answer what they want now. Where the two differ, the newest wins: whatever the older post started and nobody "
+                     + ". Pop it and answer what they want now, in one message with this. Where the two differ, the newest wins: whatever the older post started and nobody "
                      "has been told yet didn't happen. If it changes nothing, send this again as it is.\n")
     return 2
+
+
+def told_whom(camp: Path, action: dict) -> str:
+    """At a table where posts are shared: who has read this one, so the answer repeats it only for those who haven't."""
+    try:
+        on = json.loads((camp / "party" / "settings.json").read_text(encoding="utf-8")).get("show_posts") is True
+    except (OSError, ValueError, AttributeError):
+        on = False
+    names = {c.get("id"): core.short(n) for n, c in core.characters(camp).items() if c.get("id") != action.get("player_id")}
+    if not on or not names or action.get("private"):
+        return ""
+    seen = set(action.get("seen_by") or [])
+    missed = [n for i, n in names.items() if i not in seen]
+    if not missed:
+        return "\nEVERYONE HAS READ THIS POST on their page. Don't repeat it: open on what it causes, naming whose it is."
+    return ("\nNOT EVERYONE HAS READ THIS POST: " + ", ".join(missed) + (" wasn't" if len(missed) == 1 else " weren't") +
+            " there. If they should know of it, the story has to tell them.")
 
 
 def pop(payload: dict) -> int:
@@ -238,6 +293,7 @@ def pop(payload: dict) -> int:
     with core.locked(camp):
         led = core.load(camp)
         core.exchange(led, who)
+        note_time(led)
         out = core.brief(led, camp, action.get("text", ""), party=True)
         earlier = [r for r in posts(camp).values() if r.get("status") == "processing" and r.get("player_id") == action.get("player_id")
                    and r["id"] != action.get("id")]
@@ -246,6 +302,7 @@ def pop(payload: dict) -> int:
                     "\", \"".join(str(r.get("text", ""))[:160] for r in earlier[-3:]) + "\". Give one answer to where they've got to now; "
                     "where the posts differ, the newest wins. If an older one asked something or was a whisper, answer that part (privately, for a "
                     "whisper). Then resolve the older ones blank.")
+        out += told_whom(camp, action)
         led["lint"] = []
         core.save(camp, led)
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse",
@@ -311,10 +368,12 @@ def held(payload: dict) -> int:
 
 def dice(payload: dict) -> int:
     given = payload.get("tool_input") or {}
-    if not session_campaign(payload) or "[dice-exempt:" in (given.get("dm_notes") or "").lower():
+    camp = session_campaign(payload)
+    if not camp or "[dice-exempt:" in (given.get("dm_notes") or "").lower():
         return 0
     texts = [given.get("narrative") or ""] + narration.private_texts(given)
-    bad = dice_problems("\n".join(texts), rolled(payload))
+    since = recent(core.load(camp), True) if core.exists(camp) else 0
+    bad = dice_problems("\n".join(texts), rolled(payload, since=since))
     if not bad:
         return 0
     sys.stderr.write("Blocked by the dice check: " + "; ".join(bad) + ". Every number players see comes from a d20-mcp roll. Roll it now, or fix "
@@ -334,7 +393,14 @@ def stop(payload: dict) -> int:
                               "The ledger moved on this turn, but all the player can see is: \"" + text.strip() + "\". Your thinking and the "
                               "ledger are invisible to them. Write the scene now: what happened, who is there, what they see. Don't mention this check."}))
             return 0
-    slips = dice_problems(text, rolled(payload))
+    slips = dice_problems(text, rolled(payload, since=recent(core.load(camp), False)))
+    if slips and not payload.get("stop_hook_active"):
+        print(json.dumps({"decision": "block", "reason":
+                          "The player has just read a number that the dice didn't give: " + "; ".join(slips[:4]) + ". Put it right now, in a line or two: "
+                          "if it was never rolled, roll it with d20-mcp; if it was, give the real figure; then say what that changes. Call it a "
+                          "correction to the roll and don't mention this check. (If the player rolled it themselves, or it is an old roll being "
+                          "recalled, reply with just: \"That roll stands.\")"}))
+        return 0
     if narration.DC_RE.search(text):
         slips.append("a DC was shown; players never see DCs")
     if narration.BEAT_RE.search(text):
