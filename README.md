@@ -88,7 +88,7 @@ Three servers do the bookkeeping: **[dm20-protocol](https://github.com/teuschb/d
 | Before changing a campaign | blocks it until this session has loaded one, so two sessions can't mix up games |
 | Before `git push` | asks first if campaign data would become public |
 
-A campaign from an older version has no ledger and plays as before; ask Claude to start one.
+A campaign from an older version has no ledger and plays as before; ask Claude to start one. It files the scene, tells you what it thinks your character knows and owes so you can correct it, and fills in the rest from the campaign notes while you play.
 
 ## Scope: SRD-only
 

@@ -37,7 +37,7 @@ def ask(text):
         except queue.Empty: return "[[TIMEOUT]]"
         if l is None: return "[[DM PROCESS ENDED]]"
         log.write(l); log.flush(); e=json.loads(l)
-        if e.get("type")=="assistant":
+        if e.get("type")=="assistant" and not e.get("parent_tool_use_id"):
             for c in e["message"]["content"]:
                 if c["type"]=="tool_use": tools.append(c["name"].split("__")[-1])
                 if c["type"]=="text": texts.append(c["text"])
