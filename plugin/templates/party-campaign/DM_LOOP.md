@@ -62,11 +62,11 @@ Items 1, 3 (combat position list), 4 and 5's DC rule are hook-checked before any
 
 ## Pacing and difficulty
 - Routine actions by competent PCs just succeed. One live complication at a time; not every scene ends on a threat.
-- **Let it fail:** failed rolls stand, routine actions just succeed, and encounters are never curated toward a safe or winnable outcome.
-- **Fail-forward:** call for a roll only when failure is interesting. A failure changes the situation (a cost, a complication, a worse position) and is never softened afterward. Information the plot needs has 3 clues, so one failed roll can't stall the arc.
+- **Let it fail, but never let it stall:** failed rolls stand and are never softened afterward. If the story needs to move past that point, it does, and the failure sets a proportionate price that sticks (a lost weapon, lost money, lost time, an injury, someone angry at the party now). Anything the story doesn't depend on can simply be lost. Encounters are never curated toward a safe or winnable outcome.
+- Call for a roll only when failure is interesting. Information the plot needs has 3 clues, so one failed roll can't stall the arc.
 - **Spotlight:** track each PC's last scene in `game_state.notes` (e.g. `spot: A 3, B 1, C 0`). A PC who hasn't acted in 2 scenes gets a hook tied to their backstory or a decision only they can make, in the next scene. Log it in the `PLAYER_FEEDBACK.md` spotlight table.
 - Real encounters have real teeth: build at real CR for the party, roll monsters in the open, no built-in non-lethal off-ramps. Peaceful outcomes come from what the party does. Dilemmas cost something on every path.
-- Failed rolls fail for real. A bluff with a true checkable core gets advantage or a lower DC.
+- A bluff with a true checkable core gets advantage or a lower DC.
 - Don't stack two low-stakes scenes; after one, pull from a live thread or the arc menu.
 - **Quests:** funny/novel, advancing a thread, or mechanically challenging; reward telegraphs difficulty. Several parts across ≥2 pillars; force/cunning/words equal in weight. Each has a why-now, a face (want/flaw/secret), a non-gold reward, a tone. Weave in the PCs' backstory threads.
 - Don't steer to a "good" story; NPC crews act on their own schedule.

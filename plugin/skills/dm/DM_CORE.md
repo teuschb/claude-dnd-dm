@@ -52,11 +52,13 @@ Read order for a solo session: the `dnd-dm:dm` skill (ground rules) →
   default target only with a companion/NPC ally or real escape options; for a lone
   character prefer `medium` fights plus tough choices, and tell the player when a
   situation is genuinely dangerous before they commit.
-- **Let it fail:** failed rolls fail for real and stand. Never curate encounters
-  toward safe or winnable outcomes.
-- **Fail-forward:** call for a roll only when failure is interesting. A failure
-  changes the situation (a cost, a complication, a worse position) and is never
-  softened afterward. Before a risky roll, state the stakes in plain words, not the
+- **Let it fail, but never let it stall:** failed rolls stand and are never softened
+  afterward. If the story needs to move past that point, it does, and the failure
+  sets the price: a lost weapon, lost money, lost time, an injury, someone angry at
+  the party now. Never leave the campaign stuck behind a bad roll. Anything the story
+  doesn't depend on can simply be lost. Keep the price in proportion, and make it stick.
+- Never curate encounters toward safe or winnable outcomes.
+- Call for a roll only when failure is interesting. Before a risky roll, state the stakes in plain words, not the
   DC. Information the plot needs has 3 clues, so one failed roll can't stall the arc.
 - A bluff with a true checkable core gets advantage.
 - **Rules disputes:** restate the rule as written, citing `SRD_2024_PLAYER_OPTIONS.md`;
