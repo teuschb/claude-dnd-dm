@@ -5,7 +5,7 @@ description: Level up D&D characters with milestone leveling and hand-verify the
 
 # Level up
 
-Core rules: load `dnd-dm:dm` first if it isn't loaded. Tool names are bare; call them by their namespaced plugin names.
+Core rules: `dnd-dm:dm`.
 
 ## Milestone (default; the campaign may override)
 

@@ -1,0 +1,224 @@
+{
+ "v": 1,
+ "now": 1320,
+ "scene": {
+  "place": "The harbour steps",
+  "question": "Does the sea get Jory Sallow?",
+  "exits": [
+   "up to the square",
+   "along the harbour wall"
+  ],
+  "began": 0
+ },
+ "who": {
+  "Jory Sallow": {
+   "side": "other",
+   "at": "belt-deep, walking out",
+   "doing": "walking into the sea, asleep",
+   "xy": [
+    4,
+    4
+   ]
+  },
+  "Pim Sallow": {
+   "side": "ally",
+   "at": "hanging on to his father's coat",
+   "xy": [
+    4,
+    3
+   ]
+  },
+  "Drowned Hand": {
+   "side": "foe",
+   "at": "under the water beyond Jory",
+   "hidden": true,
+   "xy": [
+    5,
+    7
+   ]
+  }
+ },
+ "map": {
+  "w": 9,
+  "h": 8,
+  "features": [
+   {
+    "name": "steps",
+    "kind": "stairs",
+    "x": 2,
+    "y": 1,
+    "w": 5,
+    "h": 2
+   },
+   {
+    "name": "harbour",
+    "kind": "water",
+    "x": 0,
+    "y": 3,
+    "w": 9,
+    "h": 5
+   },
+   {
+    "name": "lamp",
+    "kind": "cover",
+    "x": 7,
+    "y": 1,
+    "w": 1,
+    "h": 1
+   },
+   {
+    "name": "skiff",
+    "kind": "cover",
+    "x": 0,
+    "y": 4,
+    "w": 1,
+    "h": 2
+   }
+  ]
+ },
+ "threads": [],
+ "pressures": [
+  {
+   "id": "p1",
+   "name": "tide",
+   "steps": [
+    "22:00, high water, the third stroke: Jory Sallow gets up again if he can hear it and SALLOW is still on the bell. If he's safe, the seventh name is called instead: Edda Roake comes down the tower stair in her nightshirt, a child's coat in her arms, smiling.",
+    "22:00, spring tide: the harbour goes flat and silent, the shelves in the Salt Room empty, and seven shells are left on the harbour steps."
+   ],
+   "at": 0,
+   "every": 1440,
+   "next": 2760,
+   "owed": []
+  },
+  {
+   "id": "p2",
+   "name": "office",
+   "steps": [
+    "A notice in Edda Roake's hand on every door in the square: curfew at the tenth hour, and the tower closed for repairs.",
+    "Two dockhands are following the characters, badly. One of them apologises.",
+    "Edda comes to them in person, alone, wearing the child's scarf. She offers fifty gold to be on the morning boat, and she can't quite meet anyone's eye.",
+    "New chain on the tower door, and Corm is no longer on it. Edda has taken the watch herself. (If Edda was called and lost: Corm has, and he's shaking.)"
+   ],
+   "at": 0,
+   "every": 360,
+   "next": 1980,
+   "owed": []
+  },
+  {
+   "id": "p3",
+   "name": "low",
+   "steps": [
+    "Low water, 04:00 for two hours: the cellar grate at the salt works stands clear, and someone sees a light behind it.",
+    "Low water again, two hours: the grate is clear, and there is singing, very faint, in sevens.",
+    "Low water: the grate is clear. Barrow won't go near it.",
+    "The last low water before the spring tide. Two hours."
+   ],
+   "at": 0,
+   "every": 720,
+   "next": 1680,
+   "owed": []
+  }
+ ],
+ "facts": [
+  {
+   "id": "f4",
+   "about": [
+    "Drowned Hand",
+    "Drowned Hands"
+   ],
+   "text": "Sailors long dead, rope for hair, reaching. Zombie statistics with Swim 20 ft. They want whoever was called and ignore anyone who doesn't block them.",
+   "kind": "reskin",
+   "public": false,
+   "at": 1320
+  },
+  {
+   "id": "f5",
+   "about": [
+    "Mother Skerry"
+   ],
+   "text": "Loses 7 HP for each sleeper woken (an action beside them, their name aloud). Whoever she drops to 0 is stable and asleep, not dying.",
+   "kind": "detail",
+   "public": false,
+   "at": 1320
+  },
+  {
+   "id": "f6",
+   "about": [
+    "Edda Roake",
+    "bell"
+   ],
+   "text": "Edda doesn't know the seventh name on the bell is ROAKE. Seeing it breaks her.",
+   "kind": "doesnt_know",
+   "public": false,
+   "at": 1320
+  },
+  {
+   "id": "f7",
+   "about": [
+    "Edda Roake"
+   ],
+   "text": "Edda knows the bell takes people and believes her son Wil will be given back for it.",
+   "kind": "knows",
+   "public": false,
+   "at": 1320
+  },
+  {
+   "id": "f8",
+   "about": [
+    "Nan Verrin"
+   ],
+   "text": "Deaf: speech gets nowhere unless she can see lips or read it. She answers at full volume.",
+   "kind": "detail",
+   "public": false,
+   "at": 1320
+  },
+  {
+   "id": "f9",
+   "about": [
+    "Corm Tarrow",
+    "third bell"
+   ],
+   "text": "Corm strikes two and hears a third with the rope still in his hand. Seen a light behind the salt-works grate at low water. Told to keep quiet.",
+   "kind": "knows",
+   "public": false,
+   "at": 1320
+  },
+  {
+   "id": "f10",
+   "about": [
+    "bell",
+    "names",
+    "founders"
+   ],
+   "text": "On the bell: HALE, TARROW, MARSH (half chiselled off), VERRIN, UNDERBOUGH, SALLOW, and ROAKE under barnacles. The founders' stone and Nan give only six; players learn the seventh from the bell itself, or when Edda is called.",
+   "kind": "detail",
+   "public": false,
+   "at": 1320
+  }
+ ],
+ "holds": [],
+ "stakes": {},
+ "meter": {
+  "exchange": 0,
+  "moved_at": 0,
+  "moved": "new scene: The harbour steps",
+  "acted": {}
+ },
+ "recap": "Marrow Quay, a harbour town in the fog. Ten nights ago the harbourmaster hung an old bell in the tower. People have been going missing since.",
+ "lint": [],
+ "next_id": 11,
+ "pronouns": {
+  "Pim Sallow": "he/him",
+  "Jory Sallow": "he/him",
+  "Edda Roake": "she/her",
+  "Corm Tarrow": "he/him",
+  "Nan Verrin": "she/her",
+  "Barrow": "he/him",
+  "Wil Roake": "he/him",
+  "Orla Hale": "she/her",
+  "Finch Tarrow": "he/him",
+  "Father Aldous Marsh": "he/him",
+  "Lis Verrin": "she/her",
+  "Posy Underbough": "she/her"
+ }
+}

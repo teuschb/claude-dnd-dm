@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import shutil
+import json
 import unittest
 
 from helpers import PREFIXES, FixtureProject, tool_payload
@@ -45,6 +46,21 @@ class ResolveLeads(unittest.TestCase):
                                                       prefix=prefix, via=via),
                                        "doesn't name the acting character")
 
+    def test_a_post_everyone_has_read_needs_only_a_name(self) -> None:
+        import json as j
+        log = next(self.fx.root.rglob("actions.jsonl"))
+        chars = j.loads((log.parent.parent / "characters.json").read_text())
+        rest = [c["id"] for c in chars.values() if c["id"] != self.mira]
+        rows = [j.loads(x) for x in log.read_text().splitlines()]
+        def seen(ids):
+            log.write_text("".join(j.dumps({**r, "seen_by": ids}) + "\n" for r in rows))
+        reply = "The cat hisses. " + "Rain drums on the wall. " * 15 + "It hasn't forgiven Mira."
+        seen(rest)
+        self.assertAllowed(self.run_check("act_2", reply))
+        self.assertBlocked(self.run_check("act_2", "The cat hisses."), "whose post")
+        seen(rest[1:])
+        self.assertBlocked(self.run_check("act_2", reply), "lead with")
+
     def test_surname_possessive_and_player_name_count(self) -> None:
         self.assertAllowed(self.run_check("act_1", "Ashdown waves. The cat blinks."))
         self.assertAllowed(self.run_check("act_1", "Mira's wave earns a slow blink."))
@@ -70,6 +86,20 @@ class ResolveLeads(unittest.TestCase):
         self.assertBlocked(self.run_check("act_4", "Gulls wheel over the shore."))
 
     # -- dialogue -------------------------------------------------------------------
+    def test_one_answer_to_several_waiting_posts_may_open_with_any_of_them(self) -> None:
+        other = next(c for c in self.fx.characters().values() if c["name"] != "Mira Ashdown")
+        first = other["name"].split()[0]
+        text = f"{first} kicks the door in. Mira waves at the cat."
+        self.assertBlocked(self.run_check("act_1", f"{first} kicks the door in. " + "The hinges scream. " * 30 + "Mira waves at the cat."),
+                           "doesn't name the acting character")
+        self.fx.add_action("act_9", other["id"], "I kick the door in.")
+        log = self.fx.campaign / "party" / "actions.jsonl"
+        log.write_text(log.read_text(encoding="utf-8") + json.dumps({"id": "act_9", "player_id": other["id"], "status": "processing"}) + "\n",
+                       encoding="utf-8")
+        self.assertAllowed(self.run_check("act_1", f"{first} kicks the door in. " + "The hinges scream. " * 30 + "Mira waves at the cat."))
+        self.assertAllowed(self.run_check("act_1", text))
+        self.assertBlocked(self.run_check("act_1", f"{first} kicks the door in."), "doesn't name the acting character")
+
     def test_dropped_quote_blocks(self) -> None:
         self.assertBlocked(self.run_check("act_2", "Mira greets the cat. It yawns."), "the player wrote dialogue")
 

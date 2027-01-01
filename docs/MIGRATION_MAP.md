@@ -1,5 +1,7 @@
 # Migration map: old project layout -> plugin layout
 
+> History: this describes the move to version 0.1.0. Since 0.2.0 the skills have been rewritten: `session-start` is now `play`, and `DM_CORE.md` holds only solo play and prep.
+
 Every instruction in the old files is accounted for below. "Old" refers to commit `f515f82` on `main` (`git show f515f82:<path>`). "Skill" paths are under `plugin/skills/`; `${PLUGIN}` is `plugin/`.
 
 Conventions applied everywhere: bare tool names stay bare in prose, and the `dm` skill states the namespaced form (`mcp__plugin_dnd-dm_dm20-protocol__<tool>`, `mcp__plugin_dnd-dm_d20-mcp__<tool>`); "the data dir" replaces `rpg/dnd`; pointers to `../CLAUDE.md`, `../../DM_CORE.md`, `rpg/dnd/...` became pointers to the skills / bundled files.

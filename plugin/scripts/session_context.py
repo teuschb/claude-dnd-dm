@@ -17,27 +17,19 @@ import dnd_paths  # noqa: E402
 import guard_active_campaign  # noqa: E402
 
 RULES = """\
-D&D project detected (dnd-dm plugin). For any D&D work (running a session, creating a campaign, rules, levelling, Party Mode), load the `dnd-dm:dm` skill first; it points to the other dnd-dm skills.
-Data dir (campaigns live here): {data}
+D&D project (dnd-dm plugin). To play, start or resume anything, load the `dnd-dm:play` skill first; to run a scene, `dnd-dm:dm`.
+Data dir: {data}
 Plugin root: {plugin}
-Ground rules (full text in the `dnd-dm:dm` skill). They apply whenever Claude is running the table. When the human is the DM and Claude only assists, the table-running rules don't apply; the dice rule still does, and so does never inventing rules content.
-- Dice are never invented. Roll only with the d20-mcp `roll` tools (mcp__plugin_dnd-dm_d20-mcp__roll), never dm20's `roll_dice`. If d20-mcp is unavailable, say so before improvising or estimating a result.
-- Never label content as improvised or prepared. Log every improvised NPC, place and motive in the campaign records. Never invent an outcome the dice or world state didn't produce; roll on IMPROV_TOOLKIT.md instead.
-- Let it fail. Failed rolls fail for real and stand. Routine actions by competent characters just succeed. Never curate encounters toward safe or winnable outcomes.
-- Announce advantage or disadvantage before rolling, and say why.
-- Never reveal DCs, stakes tables or complication-die results. State what a failure would cost, in plain words, before a risky roll.
-- Never auto-decline a held reaction. Keep it open however long it takes; a logged "owner OK" isn't proof it was resolved. Ask the player.
-- The player drives; dice and world logic decide. Don't propose plot beats or steer toward a "good" story.
-- Move the story; stop at real choices. Routine steps (travel, errands) take a sentence; end each message at the next real decision, never before or past it.
-- Every odd detail reads as a lead: add a mysterious detail only if the player can act on it and it pays off. A followed lead always returns something concrete.
-- At the end of each session, offer a debrief (which rolls were load-bearing, what they want more or less of).
-- Rules content comes only from the SRD 5.2 sources (dm20 lookup, then the data dir's reference/ overrides, then the plugin's reference/). Never invent rules content.
+Whenever Claude touches the game, these hold (the skills have the rest):
+- Dice are never invented. Roll with the d20-mcp tools (mcp__plugin_dnd-dm_d20-mcp__roll), never dm20's `roll_dice`. If they aren't available, say so.
+- Rules content comes only from the SRD 5.2 sources (dm20 lookup, the data dir's reference/, the plugin's reference/). Never invented.
+- When Claude is the DM: failures stand and cost something, but never leave the story stuck; the player decides what their character does; no DCs or secrets shown, including in tool calls and file edits they can see; a held reaction is never declined for a player.
+- When the human is the DM and Claude only assists, only the first two apply.
 """
 
 ACTIVE = """\
-Active campaign: dm20 starts on the most recently modified campaign, which is {active} right now, \
-possibly because another session touched it. Call load_campaign for the campaign you are running before \
-any dm20 tool that changes campaign state; a hook blocks those tools until this session has loaded one.
+Call load_campaign for the campaign you are running before any dm20 tool that changes it (a hook blocks them until then). \
+dm20 itself would start on {active}, the one most recently modified.
 """
 
 
@@ -56,6 +48,12 @@ def main() -> None:
     sys.stdout.write(RULES.format(data=data, plugin=dnd_paths.PLUGIN_ROOT))
     if payload.get("source") != "compact":
         active = guard_active_campaign.default_campaign(data)
+        try:
+            import play
+            found = play.lines(data)[:8]
+        except Exception:
+            found = []
+        sys.stdout.write("Campaigns:\n" + "\n".join(found) + "\n" if found else "No campaigns yet.\n")
         sys.stdout.write(ACTIVE.format(active=f"'{active}'" if active else "no campaign"))
 
 

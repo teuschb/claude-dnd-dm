@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
 """Data-dir setup for the dnd-dm plugin: opt a project in, seed the SRD cache.
 
-Used by bin/dm20 (seeding on start) and by the new-campaign skill:
+Used by bin/dm20 (seeding on start), play.py and the new-campaign skill:
 
     python3 dnd_setup.py optin [--data-dir rpg/dnd] [--project DIR]
 
 `optin` writes `.claude/dnd-dm.json` (only when --data-dir differs from the
 default, or the file is missing), creates the data dir, writes its default
 .gitignore if none exists, and seeds the SRD cache. It prints the resolved data
-dir. dm20 keeps its storage path from the moment it starts, so after `optin`
-the dm20 MCP server must be reconnected (/mcp -> Reconnect) before any campaign
-is created.
+dir. The dm20 server follows the config by itself on its next call.
 """
 from __future__ import annotations
 
@@ -94,4 +92,3 @@ if __name__ == "__main__":
     root = Path(a.project).resolve() if a.project else dnd_paths.project_root()
     print(f"data dir: {optin(root, a.data_dir)}")
     print(f"config: {dnd_paths.config_path(root)}")
-    print("NEXT: reconnect the dm20 MCP server (/mcp -> dm20-protocol -> Reconnect) before create_campaign.")

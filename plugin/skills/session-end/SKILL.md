@@ -1,24 +1,20 @@
 ---
 name: session-end
-description: End a D&D session cleanly - write the session note as story prose, update quests and game-state notes, level up if due, log encounter verdicts and player feedback, archive the party feed, and offer the player debrief. Use for "end the session", "wrap up", "save the session", or when you reach a natural stopping point.
+description: End a D&D session well - close on a hook, write the session note as story, update quests and the ledger, level up if due, log fights and feedback, archive the party feed, and offer a debrief. Use for "end the session", "wrap up", "save the session", or at a natural stopping point.
 ---
 
 # Session end
 
-Core rules: load `dnd-dm:dm` first if it isn't loaded. Tool names are bare; call them by their namespaced plugin names.
+Call it yourself at a natural stop, on an unanswered question rather than after everything is tidy.
 
-## Solo and party
+1. `add_session_note`: a title and a few paragraphs of real story, loot included. It is the only lasting record, so write it to be retold.
+2. `ledger_read` about "everything" (over about twenty threads or sixty facts, start the `worldkeeper` agent with "tidy the ledger" and the campaign folder, in the background, once your own update is saved), then `ledger_update`: close the threads that are settled (`done`), set `who` to where everyone was standing in the last scene and what they held, refresh `recap` (two to five player-safe sentences), and correct anything out of date. `update_quest` for each quest touched, and `game_state.notes` in under 600 characters: where everyone is and what's open.
+3. **Level up** if due: every session at levels 1 to 3, then about once per finished mission (`dnd-dm:level-up`).
+4. Fights go in `ENCOUNTER_LOG.md` with a verdict; anything the players said they liked or didn't goes in `PLAYER_FEEDBACK.md`.
+5. Offer a short debrief: which rolls turned the story, and what they want more or less of. Every second session or so, ask the three check-in questions in `PLAYER_FEEDBACK.md`.
+6. Hand the off-screen turn to the `worldkeeper` agent ("take the off-screen turn since last session"), so the next session opens on something that moved.
+7. First session, and `git config dnd.campaignStorage` is unset: say the campaign isn't backed up yet and offer `dnd-dm:new-campaign`, "Saving campaigns".
 
-1. `add_session_note` — a title plus real story prose (what happened, in story voice; loot amounts inside the prose), not a checklist. This is the one durable, human-readable record of what happened: write it so the campaign can be retold later (a title plus a few paragraphs). `treasure_found` is fixed in the fork; still write loot in the prose summary.
-2. `update_quest` for every quest touched; refresh `game_state.notes` (≤ ~600 chars: where we are + open threads; it is overwritten every time and keeps no history); level up if it's a leveling session (every session at levels 1–3, then per the pacing in `dnd-dm:level-up`).
-3. Append encounter verdicts to the campaign's `ENCOUNTER_LOG.md`; append any player feedback to `PLAYER_FEEDBACK.md`.
-4. Offer the end-of-session debrief from the ground rules (which rolls were load-bearing and what they want more or less of), and every ~2 sessions run the three-question check-in in `PLAYER_FEEDBACK.md`.
+**Party Mode**, at a session boundary: `stop_party_mode`, close the tunnel, stop the watcher, then archive the feed from the campaign folder: `mkdir -p party/sessions/session_NN && mv party/responses.jsonl party/actions.jsonl party/sessions/session_NN/`.
 
-Call the session end yourself at a natural stopping point.
-
-## Party Mode only
-
-Also, at a session boundary: `stop_party_mode` and close any public tunnel, `TaskStop` the action watcher, archive the feed (`mkdir -p party/sessions/session_NN && mv party/responses.jsonl party/actions.jsonl party/sessions/session_NN/`); details in `dnd-dm:party-mode`. Then `add_session_note` (prose summary, loot inside the prose), `update_quest` for every quest touched. The bookkeeping notes are in the campaign's `DM_LOOP_OPS.md`:
-
-- The live scene (location, date, last exchange, hidden DM truth for the current situation) lives in dm20 `game_state` — read it with `get_game_state` if you've lost the thread.
-- Don't hand-edit `sessions/session-NNN.json` while the campaign is loaded, for the same reason as `characters.json`: never hand-edit campaign JSON while the campaign is loaded in any running dm20 (any Claude session); the next tool save silently overwrites it. For subclass, spell slots and structured features use `update_character` (`subclass`, `spell_slots`, `add_features`). If a raw edit is unavoidable: stop every session that loaded it (`stop_party_mode` / full MCP restart), edit, then `load_campaign`.
+Never edit `sessions/*.json` or `characters.json` by hand while the campaign is loaded.

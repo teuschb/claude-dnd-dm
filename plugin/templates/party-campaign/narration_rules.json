@@ -1,7 +1,4 @@
 {
-  "banned_words": {
-    "bilge": "the bottom of the boat",
-    "quay": "the dock",
-    "gunwale": "the side of the boat"
-  }
+  "_comment": "Words this table doesn't want in narration, with a plain replacement, e.g. \"gunwale\": \"the side of the boat\". A hook blocks a message that uses one.",
+  "banned_words": {}
 }

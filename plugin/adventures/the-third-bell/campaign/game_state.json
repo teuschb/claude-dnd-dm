@@ -1,0 +1,15 @@
+{
+  "campaign_name": "The Third Bell",
+  "current_session": 1,
+  "current_date_in_game": null,
+  "current_location": "Harbour steps, Marrow Quay",
+  "active_quests": [],
+  "party_level": 1,
+  "party_funds": "0 gp",
+  "initiative_order": [],
+  "in_combat": false,
+  "current_turn": null,
+  "combat_round": 0,
+  "notes": "Opening not yet played. See CAMPAIGN_ARC.md section 2.",
+  "updated_at": "2026-12-29T22:51:48.119481"
+}

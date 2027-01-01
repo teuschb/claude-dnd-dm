@@ -90,6 +90,15 @@ class NarrationRules(unittest.TestCase):
         self.assertAllowed(self.run_check("Mira draws her bow. Where everyone is: Mira by the door."))
         self.assertAllowed(self.run_check("Mira draws her bow.", notes="[positions-exempt: scene cut]"))
 
+    def test_a_live_map_stands_in_for_the_position_list(self) -> None:
+        self.fx.set_combat(True)
+        table = {"who": [{"side": "pc", "xy": [0, 0]}, {"side": "foe", "xy": [3, 0]}], "map": {"w": 5, "h": 5}}
+        path = self.fx.campaign / "table_public.json"
+        path.write_text(json.dumps(table), encoding="utf-8")
+        self.assertAllowed(self.run_check("Mira draws her bow."))
+        path.write_text(json.dumps({**table, "who": table["who"][:1]}), encoding="utf-8")
+        self.assertBlocked(self.run_check("Mira draws her bow."), "Where everyone is")
+
     def test_combat_push_needs_no_positions(self) -> None:
         self.fx.set_combat(True)
         self.assertAllowed(self.run_check("The fog rolls in.", tool="party_push"))
