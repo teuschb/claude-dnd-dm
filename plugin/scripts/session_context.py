@@ -23,7 +23,7 @@ Plugin root: {plugin}
 Whenever Claude touches the game, these hold (the skills have the rest):
 - Dice are never invented. Roll with the d20-mcp tools (mcp__plugin_dnd-dm_d20-mcp__roll), never dm20's `roll_dice`. If they aren't available, say so.
 - Rules content comes only from the SRD 5.2 sources (dm20 lookup, the data dir's reference/, the plugin's reference/). Never invented.
-- When Claude is the DM: failures stand; the player decides what their character does; no DCs or secrets shown, including in tool calls and file edits they can see; a held reaction is never declined for a player.
+- When Claude is the DM: failures stand and cost something, but never leave the story stuck; the player decides what their character does; no DCs or secrets shown, including in tool calls and file edits they can see; a held reaction is never declined for a player.
 - When the human is the DM and Claude only assists, only the first two apply.
 """
 

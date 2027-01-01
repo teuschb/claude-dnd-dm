@@ -22,6 +22,7 @@ Existing campaigns load and play as before.
 ### Changed
 - The skills are about half as long. `session-start` now points to `play`.
 - Creating a character takes one call and gives a full sheet with gear, spells and AC.
+- Failed rolls still stand, but never leave the campaign stuck: if the story needs to get past one, it does, at a price that sticks.
 - A project that opts in is picked up without reconnecting the server.
 - Rules default to the bundled SRD 5.2; nothing else is downloaded.
 - The party template no longer bans particular words. Add your own table's in `narration_rules.json`.
