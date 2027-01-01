@@ -34,3 +34,4 @@ Existing campaigns load and play as before.
 - People in the story keep their pronouns: the ledger holds them, taken from the campaign's NPC records where those are clear.
 - Expertise given in a feature's description is counted.
 - A character at 0 HP keeps their turn for Death Saves (dm20).
+- After dm20 reconnects mid-session, Claude has to load the campaign again before changing anything, so changes can't land in the wrong one.

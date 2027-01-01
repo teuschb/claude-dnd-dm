@@ -19,9 +19,11 @@ The record is dropped at every SessionStart except a compaction, because a
 startup or resume starts a fresh dm20 process that has again loaded the most
 recent campaign. (/clear gets a new session_id, so it needs a fresh load too.)
 
-Known gap: reconnecting dm20 mid-session (/mcp) restarts the server without a
-SessionStart, so the record survives while dm20 is back on the most recent
-campaign.
+Reconnecting dm20 mid-session (/mcp) restarts the server without a SessionStart,
+so bin/dm20 calls record_server_start() each time it launches. The start is filed
+under the wrapper's parent pid, the Claude Code process, which is also an ancestor
+of this hook. A load older than that process's latest server start doesn't count.
+Other sessions run under other processes, so their reconnects don't matter here.
 
 Any internal error allows the call: a hook bug must never stall the game.
 Run `python3 guard_active_campaign.py --selftest` to exercise the logic.
@@ -31,6 +33,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
 import time
@@ -88,6 +91,49 @@ def loaded_campaign(session_id: str) -> str | None:
         return None
 
 
+def servers_dir() -> Path:
+    return state_dir().parent / "dm20_servers"
+
+
+def record_server_start() -> None:
+    """Called by bin/dm20 just before it becomes the dm20 server."""
+    folder = servers_dir()
+    folder.mkdir(parents=True, exist_ok=True)
+    now = time.time()
+    for old in folder.glob("*.json"):  # leftovers of long-gone Claude Code processes
+        try:
+            if now - old.stat().st_mtime > 30 * 86400:
+                old.unlink()
+        except OSError:
+            pass
+    (folder / f"{os.getppid()}.json").write_text(json.dumps({"at": now}), encoding="utf-8")
+
+
+def ancestor_pids() -> list[int]:
+    """This process's ancestors, nearest first (macOS and Linux)."""
+    out = subprocess.run(["ps", "-axo", "pid=,ppid="], capture_output=True, text=True, timeout=5).stdout
+    parents = {int(pid): int(ppid) for pid, ppid in (line.split() for line in out.splitlines())}
+    chain, pid = [], os.getppid()
+    while pid > 1 and pid not in chain:
+        chain.append(pid)
+        pid = parents.get(pid, 0)
+    return chain
+
+
+def server_restarted_since_load(session_id: str) -> bool:
+    """True if this session's dm20 started after its campaign was loaded. False if unknown."""
+    try:
+        folder = servers_dir()
+        for pid in ancestor_pids():
+            path = folder / f"{pid}.json"
+            if path.exists():
+                started = json.loads(path.read_text(encoding="utf-8"))["at"]
+                return started > json.loads(marker(session_id).read_text(encoding="utf-8"))["at"]
+    except Exception:
+        pass
+    return False
+
+
 def default_campaign(data: Path) -> str | None:
     """The campaign dm20 loads at startup (same rule as dm20's _load_current_campaign)."""
     campaigns = data / "campaigns"
@@ -117,13 +163,16 @@ def pre(payload: dict) -> int:
         return 0
     if not dnd_paths.is_dnd_project(dnd_paths.project_root(payload.get("cwd"))):
         return 0
-    if loaded_campaign(session_id):
+    loaded = loaded_campaign(session_id)
+    if loaded and not server_restarted_since_load(session_id):
         return 0
+    why = (f"dm20 restarted after this session loaded '{loaded}', so that load is gone." if loaded
+           else "this session hasn't called load_campaign yet.")
     data = dnd_paths.data_dir(dnd_paths.project_root(payload.get("cwd")))
     active = default_campaign(data)
     active_txt = f" dm20 is currently on '{active}', the most recently modified campaign," if active else ""
     sys.stderr.write(
-        f"Blocked {tool}: this session hasn't called load_campaign yet.{active_txt} which may not be "
+        f"Blocked {tool}: {why}{active_txt} which may not be "
         "the one you mean (another session may have touched it). Call load_campaign with the campaign "
         "you are running, then retry.\n")
     return 2
@@ -151,7 +200,6 @@ def post(payload: dict) -> int:
 
 
 def selftest() -> int:
-    import subprocess
     with tempfile.TemporaryDirectory() as tmp:
         project = Path(tmp) / "proj"
         for name, age in (("Older", 100), ("Newest", 0)):
