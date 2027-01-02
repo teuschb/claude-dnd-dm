@@ -3,31 +3,31 @@
     {
       "id": "srd-2024",
       "type": "srd",
-      "loaded_at": "2027-01-01T17:06:06.702861",
+      "loaded_at": "2027-01-01T17:28:33.828943",
       "version": "2024"
     },
     {
       "id": "custom-srd-2024-species-corrections",
       "type": "custom",
-      "loaded_at": "2027-01-01T17:06:06.639953",
+      "loaded_at": "2027-01-01T17:28:33.766405",
       "path": "custom/srd_2024_species_corrections.json"
     },
     {
       "id": "custom-srd-2024-class-progression",
       "type": "custom",
-      "loaded_at": "2027-01-01T17:06:06.641603",
+      "loaded_at": "2027-01-01T17:28:33.767851",
       "path": "custom/srd_2024_class_progression.json"
     },
     {
       "id": "custom-srd-2024-feats",
       "type": "custom",
-      "loaded_at": "2027-01-01T17:06:06.642311",
+      "loaded_at": "2027-01-01T17:28:33.768447",
       "path": "custom/srd_2024_feats.json"
     },
     {
       "id": "custom-srd-2024-spells",
       "type": "custom",
-      "loaded_at": "2027-01-01T17:06:06.645762",
+      "loaded_at": "2027-01-01T17:28:33.771217",
       "path": "custom/srd_2024_spells.json"
     }
   ],

@@ -1,8 +1,8 @@
 ---
 # System
-dm20_id: BKrfsVYA
+dm20_id: nXAzRt4z
 dm20_version: 4
-dm20_last_sync: "2027-01-01T17:06:06"
+dm20_last_sync: "2027-01-01T17:28:33"
 
 # Identity
 name: Mira Ashdown
@@ -49,7 +49,7 @@ spells_known: []
 # Equipment
 equipment:
   weapon_main:
-    id: wPpRiU7B
+    id: zK3hwFNw
     name: Longbow
     description: null
     quantity: 1
@@ -68,7 +68,7 @@ equipment:
       category: Martial Ranged
   weapon_off: null
   armor:
-    id: zfFqdabR
+    id: X5sqd7jg
     name: Studded Leather Armor
     description: null
     quantity: 1
@@ -82,7 +82,7 @@ equipment:
         dex_bonus: true
   shield: null
 inventory:
-- id: v6rKSLGN
+- id: ZNhekLNF
   name: Scimitar
   description: null
   quantity: 1
@@ -97,7 +97,7 @@ inventory:
     range:
       normal: 5
     category: Martial Melee
-- id: enKmHrii
+- id: VomikkUe
   name: Shortsword
   description: null
   quantity: 1
@@ -112,7 +112,7 @@ inventory:
     range:
       normal: 5
     category: Martial Melee
-- id: dKLmgRLo
+- id: DqrwVJXy
   name: Arrows
   description: null
   quantity: 20
@@ -120,7 +120,7 @@ inventory:
   value: null
   item_type: ammunition
   properties: {}
-- id: AaUaUeM8
+- id: 8bA3imhn
   name: Quiver
   description: null
   quantity: 1
@@ -128,7 +128,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: sgcCXge4
+- id: Y6CqUYGo
   name: Sprig of Mistletoe
   description: null
   quantity: 1
@@ -136,7 +136,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: TYgFZUPe
+- id: CZna7bKa
   name: Explorer's Pack
   description: null
   quantity: 1
@@ -144,7 +144,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: MVEbFk89
+- id: 3J2Lj6CW
   name: Gold Pieces
   description: null
   quantity: 7

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2 (2027-01-01)
+
+Moves to the current dm20. Nothing changes in play: both fixes are in dm20's optional ChromaDB search, which the plugin doesn't install.
+
+### Fixed
+- **Library search** (dm20, only with ChromaDB): an exact title comes first, and re-indexing a changed rulebook replaces its old entries.
+
 ## 0.2.1 (2027-01-01)
 
 ### Fixed

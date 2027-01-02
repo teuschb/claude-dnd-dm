@@ -1,6 +1,6 @@
 {
   "Mira Ashdown": {
-    "id": "BKrfsVYA",
+    "id": "nXAzRt4z",
     "name": "Mira Ashdown",
     "player_name": "Player One",
     "classes": [
@@ -71,7 +71,7 @@
     "tool_proficiencies": [],
     "inventory": [
       {
-        "id": "v6rKSLGN",
+        "id": "ZNhekLNF",
         "name": "Scimitar",
         "description": null,
         "quantity": 1,
@@ -91,7 +91,7 @@
         }
       },
       {
-        "id": "enKmHrii",
+        "id": "VomikkUe",
         "name": "Shortsword",
         "description": null,
         "quantity": 1,
@@ -111,7 +111,7 @@
         }
       },
       {
-        "id": "dKLmgRLo",
+        "id": "DqrwVJXy",
         "name": "Arrows",
         "description": null,
         "quantity": 20,
@@ -121,7 +121,7 @@
         "properties": {}
       },
       {
-        "id": "AaUaUeM8",
+        "id": "8bA3imhn",
         "name": "Quiver",
         "description": null,
         "quantity": 1,
@@ -131,7 +131,7 @@
         "properties": {}
       },
       {
-        "id": "sgcCXge4",
+        "id": "Y6CqUYGo",
         "name": "Sprig of Mistletoe",
         "description": null,
         "quantity": 1,
@@ -141,7 +141,7 @@
         "properties": {}
       },
       {
-        "id": "TYgFZUPe",
+        "id": "CZna7bKa",
         "name": "Explorer's Pack",
         "description": null,
         "quantity": 1,
@@ -151,7 +151,7 @@
         "properties": {}
       },
       {
-        "id": "MVEbFk89",
+        "id": "3J2Lj6CW",
         "name": "Gold Pieces",
         "description": null,
         "quantity": 7,
@@ -163,7 +163,7 @@
     ],
     "equipment": {
       "weapon_main": {
-        "id": "wPpRiU7B",
+        "id": "zK3hwFNw",
         "name": "Longbow",
         "description": null,
         "quantity": 1,
@@ -186,7 +186,7 @@
       },
       "weapon_off": null,
       "armor": {
-        "id": "zfFqdabR",
+        "id": "X5sqd7jg",
         "name": "Studded Leather Armor",
         "description": null,
         "quantity": 1,
@@ -283,11 +283,11 @@
     "inspiration": false,
     "notes": "",
     "creation_rolls": null,
-    "created_at": "2027-01-01T17:06:06.706759",
-    "updated_at": "2027-01-01T17:06:06.706760"
+    "created_at": "2027-01-01T17:28:33.833776",
+    "updated_at": "2027-01-01T17:28:33.833778"
   },
   "Bram Von Holt": {
-    "id": "6WmxYriU",
+    "id": "AoYWiee7",
     "name": "Bram Von Holt",
     "player_name": "Player Two",
     "classes": [
@@ -358,7 +358,7 @@
     "tool_proficiencies": [],
     "inventory": [
       {
-        "id": "jBcSYpRM",
+        "id": "FcekWuYD",
         "name": "Holy Symbol",
         "description": null,
         "quantity": 1,
@@ -368,7 +368,7 @@
         "properties": {}
       },
       {
-        "id": "2QhMtVzp",
+        "id": "4pawDuCx",
         "name": "Priest's Pack",
         "description": null,
         "quantity": 1,
@@ -378,7 +378,7 @@
         "properties": {}
       },
       {
-        "id": "3jWEvqnj",
+        "id": "XLRFRnYK",
         "name": "Gold Pieces",
         "description": null,
         "quantity": 7,
@@ -390,7 +390,7 @@
     ],
     "equipment": {
       "weapon_main": {
-        "id": "3wGoZMZT",
+        "id": "LoNEZZTn",
         "name": "Mace",
         "description": null,
         "quantity": 1,
@@ -407,7 +407,7 @@
       },
       "weapon_off": null,
       "armor": {
-        "id": "ty554mzh",
+        "id": "SAM2Wcr6",
         "name": "Chain Shirt",
         "description": null,
         "quantity": 1,
@@ -424,7 +424,7 @@
         }
       },
       "shield": {
-        "id": "pn2FirJz",
+        "id": "GRYcE2me",
         "name": "Shield",
         "description": null,
         "quantity": 1,
@@ -520,7 +520,7 @@
     "inspiration": false,
     "notes": "",
     "creation_rolls": null,
-    "created_at": "2027-01-01T17:06:06.712733",
-    "updated_at": "2027-01-01T17:06:06.712734"
+    "created_at": "2027-01-01T17:28:33.841243",
+    "updated_at": "2027-01-01T17:28:33.841246"
   }
 }
