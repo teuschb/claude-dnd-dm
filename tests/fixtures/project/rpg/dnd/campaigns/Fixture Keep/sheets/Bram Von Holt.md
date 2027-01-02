@@ -1,8 +1,8 @@
 ---
 # System
-dm20_id: 6WmxYriU
+dm20_id: AoYWiee7
 dm20_version: 3
-dm20_last_sync: "2027-01-01T17:06:06"
+dm20_last_sync: "2027-01-01T17:28:33"
 
 # Identity
 name: Bram Von Holt
@@ -49,7 +49,7 @@ spells_known: []
 # Equipment
 equipment:
   weapon_main:
-    id: 3wGoZMZT
+    id: LoNEZZTn
     name: Mace
     description: null
     quantity: 1
@@ -63,7 +63,7 @@ equipment:
       category: Simple Melee
   weapon_off: null
   armor:
-    id: ty554mzh
+    id: SAM2Wcr6
     name: Chain Shirt
     description: null
     quantity: 1
@@ -77,7 +77,7 @@ equipment:
         dex_bonus: true
         max_bonus: 2
   shield:
-    id: pn2FirJz
+    id: GRYcE2me
     name: Shield
     description: null
     quantity: 1
@@ -90,7 +90,7 @@ equipment:
         base: 2
         dex_bonus: false
 inventory:
-- id: jBcSYpRM
+- id: FcekWuYD
   name: Holy Symbol
   description: null
   quantity: 1
@@ -98,7 +98,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: 2QhMtVzp
+- id: 4pawDuCx
   name: Priest's Pack
   description: null
   quantity: 1
@@ -106,7 +106,7 @@ inventory:
   value: null
   item_type: misc
   properties: {}
-- id: 3jWEvqnj
+- id: XLRFRnYK
   name: Gold Pieces
   description: null
   quantity: 7
