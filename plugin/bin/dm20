@@ -24,7 +24,7 @@ import dnd_paths  # noqa: E402
 import dnd_setup  # noqa: E402
 import guard_active_campaign  # noqa: E402
 
-DM20_PIN = "c0c648510e70e6105bcd0e8b6daa2ccd0a39939d"
+DM20_PIN = "407cf166a959fd78462c0224f46c6cc5231c25fa"
 DM20_SRC = f"git+https://github.com/teuschb/dm20-protocol@{DM20_PIN}"
 OVERLAYS = ("species_corrections", "class_progression", "feats", "spells")  # load order; later wins
 D20_PIN = "846b2845303be82b5b1e57c8c7728ad1966ac63c"
