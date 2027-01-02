@@ -1,6 +1,6 @@
 {
   "name": "dnd-dm",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Run D&D 5e (SRD 5.2) campaigns with Claude Code as the Dungeon Master, solo or in multiplayer Party Mode. Real dice, a ledger that keeps promises, positions and villains straight, phone pages for players, and a ready-to-play adventure. SRD-only.",
   "author": { "name": "teuschb", "url": "https://github.com/teuschb" },
   "homepage": "https://github.com/teuschb/claude-dnd-dm",

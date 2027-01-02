@@ -1,6 +1,6 @@
 {
   "Mira Ashdown": {
-    "id": "azQUDECK",
+    "id": "BKrfsVYA",
     "name": "Mira Ashdown",
     "player_name": "Player One",
     "classes": [
@@ -46,7 +46,7 @@
     },
     "experience_points": 0,
     "speed": 30,
-    "armor_class": 10,
+    "armor_class": 12,
     "hit_points_max": 10,
     "hit_points_current": 10,
     "temporary_hit_points": 0,
@@ -59,24 +59,154 @@
     "concentration": null,
     "position": null,
     "proficiency_bonus": 2,
-    "skill_proficiencies": [],
+    "skill_proficiencies": [
+      "Animal Handling",
+      "Athletics",
+      "Insight"
+    ],
     "saving_throw_proficiencies": [
       "STR",
       "DEX"
     ],
-    "tool_proficiencies": [
-      "Saving Throw: DEX",
-      "Saving Throw: STR"
+    "tool_proficiencies": [],
+    "inventory": [
+      {
+        "id": "v6rKSLGN",
+        "name": "Scimitar",
+        "description": null,
+        "quantity": 1,
+        "weight": 3.0,
+        "value": null,
+        "item_type": "weapon",
+        "properties": {
+          "damage": "1d6 slashing",
+          "properties": [
+            "Finesse",
+            "Light"
+          ],
+          "range": {
+            "normal": 5
+          },
+          "category": "Martial Melee"
+        }
+      },
+      {
+        "id": "enKmHrii",
+        "name": "Shortsword",
+        "description": null,
+        "quantity": 1,
+        "weight": 2.0,
+        "value": null,
+        "item_type": "weapon",
+        "properties": {
+          "damage": "1d6 piercing",
+          "properties": [
+            "Finesse",
+            "Light"
+          ],
+          "range": {
+            "normal": 5
+          },
+          "category": "Martial Melee"
+        }
+      },
+      {
+        "id": "dKLmgRLo",
+        "name": "Arrows",
+        "description": null,
+        "quantity": 20,
+        "weight": 1.0,
+        "value": null,
+        "item_type": "ammunition",
+        "properties": {}
+      },
+      {
+        "id": "AaUaUeM8",
+        "name": "Quiver",
+        "description": null,
+        "quantity": 1,
+        "weight": 1.0,
+        "value": null,
+        "item_type": "misc",
+        "properties": {}
+      },
+      {
+        "id": "sgcCXge4",
+        "name": "Sprig of Mistletoe",
+        "description": null,
+        "quantity": 1,
+        "weight": 0.0,
+        "value": null,
+        "item_type": "misc",
+        "properties": {}
+      },
+      {
+        "id": "TYgFZUPe",
+        "name": "Explorer's Pack",
+        "description": null,
+        "quantity": 1,
+        "weight": 55.0,
+        "value": null,
+        "item_type": "misc",
+        "properties": {}
+      },
+      {
+        "id": "MVEbFk89",
+        "name": "Gold Pieces",
+        "description": null,
+        "quantity": 7,
+        "weight": null,
+        "value": "1 gp",
+        "item_type": "currency",
+        "properties": {}
+      }
     ],
-    "inventory": [],
     "equipment": {
-      "weapon_main": null,
+      "weapon_main": {
+        "id": "wPpRiU7B",
+        "name": "Longbow",
+        "description": null,
+        "quantity": 1,
+        "weight": 2.0,
+        "value": null,
+        "item_type": "weapon",
+        "properties": {
+          "damage": "1d8 piercing",
+          "properties": [
+            "Ammunition",
+            "Heavy",
+            "Two-Handed"
+          ],
+          "range": {
+            "normal": 150,
+            "long": 600
+          },
+          "category": "Martial Ranged"
+        }
+      },
       "weapon_off": null,
-      "armor": null,
+      "armor": {
+        "id": "zfFqdabR",
+        "name": "Studded Leather Armor",
+        "description": null,
+        "quantity": 1,
+        "weight": 13.0,
+        "value": null,
+        "item_type": "armor",
+        "properties": {
+          "armor_category": "Light",
+          "armor_class": {
+            "base": 12,
+            "dex_bonus": true
+          }
+        }
+      },
       "shield": null
     },
     "spellcasting_ability": "wisdom",
-    "spell_slots": {},
+    "spell_slots": {
+      "1": 2
+    },
     "spell_slots_used": {},
     "spells_known": [],
     "features_and_traits": [
@@ -121,7 +251,7 @@
       {
         "name": "Favored Enemy",
         "source": "Ranger 1",
-        "description": "",
+        "description": "You always have the Hunter's Mark spell prepared. You can cast it twice without expending a spell slot, and you regain all expended uses of this ability when you finish a Long Rest.\n  The number of times you can cast the spell without a spell slot increases when you reach certain Ranger levels, as shown in the Favored Enemy column of the Ranger Features table.",
         "level_gained": 1,
         "uses_max": null,
         "uses_used": 0,
@@ -131,7 +261,7 @@
       {
         "name": "Spellcasting",
         "source": "Ranger 1",
-        "description": "",
+        "description": "You have learned to channel the magical essence of nature to cast spells. See \"Spells\" for the rules on spellcasting. The information below details how you use those rules with Ranger spells, which appear in the Ranger spell list later in the class's description.\n  Spell Slots. The Ranger Features table shows how many spell slots you have to cast your level 1+ spells. You regain all expended slots when you finish a Long Rest.\n  Prepared Spells of Level 1+. You prepare the list of level 1+ spells that are available for you to cast with this feature. To start, choose two level 1\nRanger spells. Cure Wounds and Ensnaring Strike are recommended.\n  The number of spells on your list increases as you gain Ranger levels, as shown in the Prepared Spells column of the Ranger Features table. Whenever that number increases, choose additional Ranger spells until the number of spells on your list matches the number in the Ranger Features table. The chosen spells must be of a level for which you have spell slots. For example, if you're a level 5 Ranger, your list of prepared spells can include six Ranger spells of level 1 or 2 in any combination.\n  If another Ranger feature gives you spells that you always have prepared, those spells don't count against the number of spells you can prepare with this feature, but those spells otherwise count as Ranger spells for you.\nChanging Your Prepared Spells. Whenever you finish a Long Rest, you can replace one spell on your list with another Ranger spell for which you have spell slots.\n  Spellcasting Ability. Wisdom is your spellcasting ability for your Ranger spells.\n  Spellcasting Focus. You can use a Druidic Focus as a Spellcasting Focus for your Ranger spells.",
         "level_gained": 1,
         "uses_max": null,
         "uses_used": 0,
@@ -141,7 +271,7 @@
       {
         "name": "Weapon Mastery",
         "source": "Ranger 1",
-        "description": "",
+        "description": "Your training with weapons allows you to use the mastery properties of two kinds of weapons of your choice with which you have proficiency, such as Longbows and Shortswords.\n  Whenever you finish a Long Rest, you can change the kinds of weapons you chose. For example, you could switch to using the mastery properties of Scimitars and Longswords.",
         "level_gained": 1,
         "uses_max": null,
         "uses_used": 0,
@@ -153,11 +283,11 @@
     "inspiration": false,
     "notes": "",
     "creation_rolls": null,
-    "created_at": "2026-11-08T08:50:47.152190",
-    "updated_at": "2026-11-08T08:50:47.152191"
+    "created_at": "2027-01-01T17:06:06.706759",
+    "updated_at": "2027-01-01T17:06:06.706760"
   },
   "Bram Von Holt": {
-    "id": "kyLy6Ga4",
+    "id": "6WmxYriU",
     "name": "Bram Von Holt",
     "player_name": "Player Two",
     "classes": [
@@ -204,9 +334,9 @@
     },
     "experience_points": 0,
     "speed": 30,
-    "armor_class": 10,
-    "hit_points_max": 8,
-    "hit_points_current": 8,
+    "armor_class": 15,
+    "hit_points_max": 9,
+    "hit_points_current": 9,
     "temporary_hit_points": 0,
     "hit_dice_type": "d8",
     "hit_dice_remaining": "1d8",
@@ -217,24 +347,103 @@
     "concentration": null,
     "position": null,
     "proficiency_bonus": 2,
-    "skill_proficiencies": [],
+    "skill_proficiencies": [
+      "History",
+      "Insight"
+    ],
     "saving_throw_proficiencies": [
       "WIS",
       "CHA"
     ],
-    "tool_proficiencies": [
-      "Saving Throw: WIS",
-      "Saving Throw: CHA"
+    "tool_proficiencies": [],
+    "inventory": [
+      {
+        "id": "jBcSYpRM",
+        "name": "Holy Symbol",
+        "description": null,
+        "quantity": 1,
+        "weight": null,
+        "value": null,
+        "item_type": "misc",
+        "properties": {}
+      },
+      {
+        "id": "2QhMtVzp",
+        "name": "Priest's Pack",
+        "description": null,
+        "quantity": 1,
+        "weight": 29.0,
+        "value": null,
+        "item_type": "misc",
+        "properties": {}
+      },
+      {
+        "id": "3jWEvqnj",
+        "name": "Gold Pieces",
+        "description": null,
+        "quantity": 7,
+        "weight": null,
+        "value": "1 gp",
+        "item_type": "currency",
+        "properties": {}
+      }
     ],
-    "inventory": [],
     "equipment": {
-      "weapon_main": null,
+      "weapon_main": {
+        "id": "3wGoZMZT",
+        "name": "Mace",
+        "description": null,
+        "quantity": 1,
+        "weight": 2.0,
+        "value": null,
+        "item_type": "weapon",
+        "properties": {
+          "damage": "1d6 bludgeoning",
+          "range": {
+            "normal": 5
+          },
+          "category": "Simple Melee"
+        }
+      },
       "weapon_off": null,
-      "armor": null,
-      "shield": null
+      "armor": {
+        "id": "ty554mzh",
+        "name": "Chain Shirt",
+        "description": null,
+        "quantity": 1,
+        "weight": 14.0,
+        "value": null,
+        "item_type": "armor",
+        "properties": {
+          "armor_category": "Medium",
+          "armor_class": {
+            "base": 13,
+            "dex_bonus": true,
+            "max_bonus": 2
+          }
+        }
+      },
+      "shield": {
+        "id": "pn2FirJz",
+        "name": "Shield",
+        "description": null,
+        "quantity": 1,
+        "weight": 6.0,
+        "value": null,
+        "item_type": "shield",
+        "properties": {
+          "armor_category": "Shield",
+          "armor_class": {
+            "base": 2,
+            "dex_bonus": false
+          }
+        }
+      }
     },
     "spellcasting_ability": "wisdom",
-    "spell_slots": {},
+    "spell_slots": {
+      "1": 2
+    },
     "spell_slots_used": {},
     "spells_known": [],
     "features_and_traits": [
@@ -242,8 +451,8 @@
       "Dwarven Resilience",
       "Dwarven Toughness",
       "Stonecunning",
-      "Divine Order",
-      "Spellcasting"
+      "Spellcasting",
+      "Divine Order"
     ],
     "features": [
       {
@@ -287,9 +496,9 @@
         "short_rest_regain": null
       },
       {
-        "name": "Divine Order",
+        "name": "Spellcasting",
         "source": "Cleric 1",
-        "description": "",
+        "description": "Cantrips \u2014 know 3 of your choice from the Cleric list (Guidance, Sacred Flame, Thaumaturgy recommended); replace one on each level-up; learn another at levels 4 and 10. Prepared Spells \u2014 start with 4 level-1 spells (Bless, Cure Wounds, Guiding Bolt, Shield of Faith recommended); the list grows per the table; can be freely re-chosen on a Long Rest. Wisdom is your spellcasting ability; a Holy Symbol works as a Spellcasting Focus.",
         "level_gained": 1,
         "uses_max": null,
         "uses_used": 0,
@@ -297,9 +506,9 @@
         "short_rest_regain": null
       },
       {
-        "name": "Spellcasting",
+        "name": "Divine Order",
         "source": "Cleric 1",
-        "description": "",
+        "description": "Choose one sacred role \u2014 **Protector** (proficiency with Martial weapons, training with Heavy armor) or **Thaumaturge** (one extra Cleric cantrip; bonus equal to your Wisdom modifier, minimum +1, to Intelligence (Arcana or Religion) checks).",
         "level_gained": 1,
         "uses_max": null,
         "uses_used": 0,
@@ -311,7 +520,7 @@
     "inspiration": false,
     "notes": "",
     "creation_rolls": null,
-    "created_at": "2026-11-08T08:50:47.155198",
-    "updated_at": "2026-11-08T08:50:47.155199"
+    "created_at": "2027-01-01T17:06:06.712733",
+    "updated_at": "2027-01-01T17:06:06.712734"
   }
 }

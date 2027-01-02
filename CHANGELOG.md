@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased: 0.2.0
+## 0.2.1 (2027-01-01)
+
+### Fixed
+- **Character sheets keep their text** (dm20): paragraphs in notes were flattened a little more each time a sheet was read back, and a quotation mark or backslash could make a sheet unreadable.
+- **Newer character data is never overwritten** (dm20): with several sessions open, or after a `git pull`, a session could save its old copy over a newer `characters.json`.
+
+**After updating,** restart every open session, since each one keeps running the old server until then. Then ask Claude to "regenerate all character sheets" once per campaign.
+
+## 0.2.0 (2027-01-01)
 
 Existing campaigns load and play as before.
 
